@@ -1,12 +1,12 @@
 -- USERS: Musicians and clients
-INSERT INTO users (id, name, email, password_hash, is_musician, created_at) VALUES
-(1, 'Ana Silva', 'ana@music.pt', 'hash123', TRUE, CURRENT_TIMESTAMP),
-(2, 'Bruno Costa', 'bruno@eventos.com', 'hash234', FALSE, CURRENT_TIMESTAMP),
-(3, 'Carla Mendes', 'carla@jazzin.pt', 'hash345', TRUE, CURRENT_TIMESTAMP),
-(4, 'Daniel Rocha', 'daniel@clientmail.com', 'hash456', FALSE, CURRENT_TIMESTAMP),
-(5, 'Elisa Martins', 'elisa@violin.pt', 'hash567', TRUE, CURRENT_TIMESTAMP),
-(6, 'Filipe Gomes', 'filipe@clientmail.com', 'hash678', FALSE, CURRENT_TIMESTAMP),
-(7, 'Gabriela Lopes', 'gabriela@popmusic.pt', 'hash789', TRUE, CURRENT_TIMESTAMP);
+INSERT INTO users (id, name, email, password_hash, role, created_at) VALUES
+(1, 'Ana Silva', 'ana@music.pt', 'hash123', 'musician', CURRENT_TIMESTAMP),
+(2, 'Bruno Costa', 'bruno@eventos.com', 'hash234', 'client', CURRENT_TIMESTAMP),
+(3, 'Carla Mendes', 'carla@jazzin.pt', 'hash345', 'musician', CURRENT_TIMESTAMP),
+(4, 'Daniel Rocha', 'daniel@clientmail.com', 'hash456', 'client', CURRENT_TIMESTAMP),
+(5, 'Elisa Martins', 'elisa@violin.pt', 'hash567', 'musician', CURRENT_TIMESTAMP),
+(6, 'Filipe Gomes', 'filipe@clientmail.com', 'hash678', 'client', CURRENT_TIMESTAMP),
+(7, 'Gabriela Lopes', 'gabriela@popmusic.pt', 'hash789', 'musician', CURRENT_TIMESTAMP);
 
 -- MUSICIAN PROFILES
 INSERT INTO musician_profiles (user_id, bio, location, profile_picture, genres, instruments) VALUES
