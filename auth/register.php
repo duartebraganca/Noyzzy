@@ -26,6 +26,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <select name="role">
         <option value="client">Client</option>
         <option value="musician">Musician</option>
+        <option value="admin">Admin</option>
     </select><br>
     <button type="submit">Register</button>
 </form>
