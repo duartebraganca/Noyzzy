@@ -1,9 +1,17 @@
+DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS musician_profiles;
+DROP TABLE IF EXISTS services;
+DROP TABLE IF EXISTS bookings;
+DROP TABLE IF EXISTS reviews;
+
+
+
 CREATE TABLE users (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(100) UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
-    is_musician BOOLEAN DEFAULT FALSE,
+    role TEXT CHECK(role IN ('musician', 'client', 'admin')) NOT NULL DEFAULT 'client',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
