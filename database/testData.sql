@@ -1,4 +1,4 @@
--- USERS: Musicians and clients
+-- USERS: Musicians, clients and admins
 INSERT INTO users (id, name, email, password_hash, role, created_at) VALUES
 (1, 'Ana Silva', 'ana@music.pt', 'hash123', 'musician', CURRENT_TIMESTAMP),
 (2, 'Bruno Costa', 'bruno@eventos.com', 'hash234', 'client', CURRENT_TIMESTAMP),
