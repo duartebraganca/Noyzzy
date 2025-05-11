@@ -14,20 +14,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     header("Location: login.php");
 }
-?>
 
-<h2>Register</h2>
-<form method="POST">
-    Name: <input type="text" name="name" required><br>
-    Username: <input type="text" name="username" required><br>
-    Email: <input type="email" name="email" required><br>
-    Password: <input type="password" name="password" required><br>
-    Role:
-    <select name="role">
-        <option value="client">Client</option>
-        <option value="musician">Musician</option>
-        <option value="admin">Admin</option>
-    </select><br>
-    <button type="submit">Register</button>
-</form>
-<p>Already registered? <a href="login.php">Login here</a></p>
+include 'templates/register.html';
+?>

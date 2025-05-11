@@ -4,10 +4,8 @@ if (!isset($_SESSION['user'])) {
     header("Location: login.php");
     exit();
 }
-?>
 
-<h2>Dashboard</h2>
-<p>Welcome, <?php echo $_SESSION['user']['name']; ?>!</p>
-<p>Your role: <?php echo $_SESSION['user']['role']; ?></p>
+include 'templates/dashboard.html';
+$content = ob_get_clean();
 
-<p><a href="logout.php">Logout</a></p>
+echo str_replace(['{{name}}', '{{role}}'], [$user['name'], $user['role']], $content);
