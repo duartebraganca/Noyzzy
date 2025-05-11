@@ -1,3 +1,11 @@
+DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS musician_profiles;
+DROP TABLE IF EXISTS services;
+DROP TABLE IF EXISTS bookings;
+DROP TABLE IF EXISTS reviews;
+
+
+
 CREATE TABLE users (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,

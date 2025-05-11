@@ -1,16 +1,34 @@
 <?php
+session_start();
+$pdo = new PDO('sqlite:database/database.db');
+$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $pdo = new PDO('sqlite:database/database.db');
-
-    $name = $_POST['name'];
     $username = $_POST['username'];
-    $email = $_POST['email'];
-    $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
-    $role = $_POST['role']; 
+    $password = $_POST['password'];
 
-    $stmt = $pdo->prepare("INSERT INTO users (name, username, email, password_hash, role) VALUES (?, ?, ?, ?, ?)");
-    $stmt->execute([$name, $username, $email, $password, $role]);
+    $stmt = $pdo->prepare("SELECT * FROM users WHERE username = ?");
+    $stmt->execute([$username]);
+    $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    header("Location: login.php");
+    if ($user && password_verify($password, $user['password_hash'])) {
+        $_SESSION['user'] = [
+            'id' => $user['id'],
+            'name' => $user['name'],
+            'role' => $user['role']
+        ];
+        header("Location: dashboard.php");
+    } else {
+        $error = "Invalid credentials.";
+    }
 }
 ?>
+
+<h2>Login</h2>
+<?php if (!empty($error)) echo "<p style='color:red;'>$error</p>"; ?>
+<form method="POST">
+    Username: <input type="text" name="username" required><br>
+    Password: <input type="password" name="password" required><br>
+    <button type="submit">Login</button>
+</form>
+<p>Don't have an account? <a href="register.php">Register here</a></p>
