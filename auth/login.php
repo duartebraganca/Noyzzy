@@ -1,6 +1,8 @@
 <?php
+
+
 session_start();
-$pdo = new PDO('sqlite:database/database.db');
+$pdo = new PDO('sqlite:../database/database.db');
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
@@ -22,5 +24,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $error = "Invalid credentials.";
     }
 }
-include 'templates/login.html';
 ?>
+
+<!DOCTYPE html>
+<h2>Login</h2>
+<?php if (!empty($error)) echo "<p style='color:red;'>$error</p>"; ?>
+<form method="POST" action="">
+    Username: <input type="text" name="username" required><br>
+    Password: <input type="password" name="password" required><br>
+    <button type="submit">Login</button>
+</form>
+<p>Don't have an account? <a href="register.php">Register here</a></p>
