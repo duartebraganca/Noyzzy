@@ -1,6 +1,7 @@
 <?php
+
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $pdo = new PDO('sqlite:database/database.db');
+    $pdo = new PDO('sqlite:../database/database.db');
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
     $name = $_POST['name'];
@@ -13,6 +14,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $stmt->execute([$name, $username, $email, $password, $role]);
 
     header("Location: login.php");
+    exit();
 }
 
 include 'templates/register.html';

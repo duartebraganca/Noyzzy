@@ -1,6 +1,8 @@
 <?php
+
+
 session_start();
-$pdo = new PDO('sqlite:database/database.db');
+$pdo = new PDO('sqlite:../database/database.db');
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
