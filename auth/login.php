@@ -13,7 +13,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $stmt->execute([$username]);
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if ($user && password_verify($password, $user['password_hash'])) {
+    //$password_hash = password_hash($password, PASSWORD_DEFAULT);
+
+    if ($user && $password === $user['password_hash']) {
         $_SESSION['user'] = [
             'id' => $user['id'],
             'name' => $user['name'],
