@@ -1,10 +1,9 @@
-DROP TABLE IF EXISTS users;
-DROP TABLE IF EXISTS musician_profiles;
-DROP TABLE IF EXISTS services;
-DROP TABLE IF EXISTS bookings;
+DROP TABLE IF EXISTS service_musicians;
 DROP TABLE IF EXISTS reviews;
-
-
+DROP TABLE IF EXISTS bookings;
+DROP TABLE IF EXISTS services;
+DROP TABLE IF EXISTS musician_profiles;
+DROP TABLE IF EXISTS users;
 
 CREATE TABLE users (
     id SERIAL PRIMARY KEY,
@@ -26,14 +25,20 @@ CREATE TABLE musician_profiles (
 
 CREATE TABLE services (
     id SERIAL PRIMARY KEY,
-    musician_id INT REFERENCES users(id) ON DELETE CASCADE,
     title VARCHAR(100),
     description TEXT,
     genre VARCHAR(50),
-    duration_minutes INT,
-    price NUMERIC(10, 2),
+    min_duration_minutes INT,
+    max_duration_minutes INT,
+    price_per_hour NUMERIC(10, 2),
     available BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE service_musicians (
+    service_id INT REFERENCES services(id) ON DELETE CASCADE,
+    musician_id INT REFERENCES users(id) ON DELETE CASCADE,
+    PRIMARY KEY (service_id, musician_id)
 );
 
 CREATE TABLE bookings (

@@ -1,4 +1,4 @@
--- USERS: Musicians, clients and admins
+-- USERS
 INSERT INTO users (id, name, email, password_hash, role, created_at) VALUES
 (1, 'Ana Silva', 'ana@music.pt', 'hash123', 'musician', CURRENT_TIMESTAMP),
 (2, 'Bruno Costa', 'bruno@eventos.com', 'hash234', 'client', CURRENT_TIMESTAMP),
@@ -17,13 +17,25 @@ INSERT INTO musician_profiles (user_id, bio, location, profile_picture, genres, 
 (7, 'Artista pop com banda completa, repertório moderno e energético.', 'Braga', NULL, '["Pop", "Rock"]', '["Voz", "Teclado"]');
 
 -- SERVICES
-INSERT INTO services (id, musician_id, title, description, genre, duration_minutes, price, available, created_at) VALUES
-(1, 1, 'Concerto acústico íntimo', '30 minutos de música pop e acústica para pequenos eventos.', 'Pop', 30, 50.00, TRUE, CURRENT_TIMESTAMP),
-(2, 1, 'Set romântico para casamentos', 'Músicas suaves para cerimónias e receções.', 'R&B', 60, 120.00, TRUE, CURRENT_TIMESTAMP),
-(3, 3, 'Saxofone ao vivo - Jazz clássico', 'Performance relaxante e envolvente para eventos elegantes.', 'Jazz', 90, 150.00, TRUE, CURRENT_TIMESTAMP),
-(4, 5, 'Recital de violino solo', 'Repertório clássico para ocasiões especiais.', 'Clássica', 60, 100.00, TRUE, CURRENT_TIMESTAMP),
-(5, 7, 'Concerto pop/rock animado', 'Show ao vivo com banda completa, ideal para festas.', 'Pop', 60, 200.00, TRUE, CURRENT_TIMESTAMP),
-(6, 7, 'Set de covers pop', 'Covers populares, ideal para aniversários e bares.', 'Pop', 45, 120.00, TRUE, CURRENT_TIMESTAMP);
+INSERT INTO services (id, title, description, genre, min_duration_minutes, max_duration_minutes, price_per_hour, available, created_at) VALUES
+(1, 'Concerto acústico íntimo', 'Música pop e acústica para pequenos eventos.', 'Pop', 30, 60, 100.00, TRUE, CURRENT_TIMESTAMP),
+(2, 'Set romântico para casamentos', 'Músicas suaves para cerimónias e receções.', 'R&B', 60, 90, 120.00, TRUE, CURRENT_TIMESTAMP),
+(3, 'Saxofone ao vivo - Jazz clássico', 'Performance relaxante e envolvente para eventos elegantes.', 'Jazz', 60, 90, 150.00, TRUE, CURRENT_TIMESTAMP),
+(4, 'Recital de violino solo', 'Repertório clássico para ocasiões especiais.', 'Clássica', 45, 60, 100.00, TRUE, CURRENT_TIMESTAMP),
+(5, 'Concerto pop/rock animado', 'Show ao vivo com banda completa, ideal para festas.', 'Pop', 60, 120, 200.00, TRUE, CURRENT_TIMESTAMP),
+(6, 'Set de covers pop', 'Covers populares, ideal para aniversários e bares.', 'Pop', 45, 60, 120.00, TRUE, CURRENT_TIMESTAMP),
+(7, 'Dueto acústico romântico', 'Concerto acústico com voz e violino.', 'Acústico', 30, 60, 130.00, TRUE, CURRENT_TIMESTAMP);
+
+-- SERVICE-MUSICIAN RELATION
+INSERT INTO service_musicians (service_id, musician_id) VALUES
+(1, 1),
+(2, 1),
+(3, 3),
+(4, 5),
+(5, 7),
+(6, 7),
+(7, 1),
+(7, 5); -- Ana Silva + Elisa Martins
 
 -- BOOKINGS
 INSERT INTO bookings (id, service_id, client_id, event_date, location, status, created_at) VALUES
@@ -31,13 +43,14 @@ INSERT INTO bookings (id, service_id, client_id, event_date, location, status, c
 (2, 3, 4, '2025-06-15 20:00:00', 'Porto - Restaurante Jazz Club', 'pending', CURRENT_TIMESTAMP),
 (3, 5, 6, '2025-07-01 22:00:00', 'Braga - Evento corporativo', 'accepted', CURRENT_TIMESTAMP),
 (4, 2, 4, '2025-06-21 15:00:00', 'Cascais - Quinta para casamentos', 'completed', CURRENT_TIMESTAMP),
-(5, 4, 2, '2025-08-10 17:00:00', 'Coimbra - Palácio da Música', 'cancelled', CURRENT_TIMESTAMP);
+(5, 4, 2, '2025-08-10 17:00:00', 'Coimbra - Palácio da Música', 'cancelled', CURRENT_TIMESTAMP),
+(6, 7, 6, '2025-08-20 19:00:00', 'Sintra - Pousada Real', 'pending', CURRENT_TIMESTAMP);
 
 -- REVIEWS
-INSERT INTO reviews (id, service_id, client_id, rating, comment, created_at) VALUES
-(1, 1, 2, 5, 'Ana foi fantástica! Pontual, simpática e com uma voz incrível.', CURRENT_TIMESTAMP),
-(2, 5, 6, 4, 'A banda animou a festa, ótimo repertório!', CURRENT_TIMESTAMP),
-(3, 2, 4, 5, 'Emocionante e perfeito para o nosso casamento.', CURRENT_TIMESTAMP),
-(4, 3, 4, 3, 'Boa performance, mas começou com atraso.', CURRENT_TIMESTAMP),
-(5, 4, 2, 5, 'Elisa é uma violinista excepcional! Todos adoraram.', CURRENT_TIMESTAMP),
-(6, 6, 2, 4, 'Ótimo set de covers, mas poderia ter mais variedade.', CURRENT_TIMESTAMP);
+INSERT INTO reviews (service_id, client_id, rating, comment, created_at) VALUES
+(1, 2, 5, 'Ana foi fantástica! Pontual, simpática e com uma voz incrível.', CURRENT_TIMESTAMP),
+(2, 4, 5, 'Emocionante e perfeito para o nosso casamento.', CURRENT_TIMESTAMP),
+(3, 4, 3, 'Boa performance, mas começou com atraso.', CURRENT_TIMESTAMP),
+(4, 2, 5, 'Elisa é uma violinista excepcional! Todos adoraram.', CURRENT_TIMESTAMP),
+(5, 6, 4, 'A banda animou a festa, ótimo repertório!', CURRENT_TIMESTAMP),
+(6, 2, 4, 'Ótimo set de covers, mas poderia ter mais variedade.', CURRENT_TIMESTAMP);
