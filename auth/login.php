@@ -21,7 +21,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             'name' => $user['name'],
             'role' => $user['role']
         ];
-        header("Location: dashboard.php");
+        header("Location: homepage.php");
     } else {
         $error = "Invalid credentials.";
     }
