@@ -3,7 +3,7 @@ session_start();
 $pdo = new PDO('sqlite:../database/database.db');
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-// Fetch trending services (e.g., based on reviews or bookings)
+// Fetch services 
 $stmt = $pdo->query("
     SELECT s.id, s.title, s.description, s.genre, s.price_per_hour, AVG(r.rating) AS avg_rating
     FROM services s
@@ -18,9 +18,9 @@ $trendingServices = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $searchResults = [];
 if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])) {
     $genre = $_GET['genre'] ?? '';
-    $maxPrice = $_GET['max_price'] ?? '';
-    $minDuration = $_GET['min_duration'] ?? '';
-    $minRating = $_GET['min_rating'] ?? '';
+    $maxPrice = is_numeric($_GET['max_price']) ? (float)$_GET['max_price'] : null;
+    $minDuration = is_numeric($_GET['min_duration']) ? (int)$_GET['min_duration'] : null;
+    $minRating = is_numeric($_GET['min_rating']) ? (float)$_GET['min_rating'] : null;
 
     $query = "
         SELECT s.id, s.title, s.description, s.genre, s.price_per_hour, AVG(r.rating) AS avg_rating
@@ -34,16 +34,16 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])) {
         $query .= " AND s.genre = ?";
         $params[] = $genre;
     }
-    if (!empty($maxPrice)) {
+    if (!is_null($maxPrice)) {
         $query .= " AND s.price_per_hour <= ?";
         $params[] = $maxPrice;
     }
-    if (!empty($minDuration)) {
+    if (!is_null($minDuration)) {
         $query .= " AND s.min_duration_minutes >= ?";
         $params[] = $minDuration;
     }
-    if (!empty($minRating)) {
-        $query .= " AND AVG(r.rating) >= ?";
+    if (!is_null($minRating)) {
+        $query .= " AND r.rating >= ?";
         $params[] = $minRating;
     }
 
@@ -51,6 +51,21 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])) {
     $stmt = $pdo->prepare($query);
     $stmt->execute($params);
     $searchResults = $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+// user search
+if (isset($_GET['username'])) {
+    $searchedUsername = $_GET['username'];
+
+    $stmt = $pdo->prepare("SELECT id FROM users WHERE username = ?");
+    $stmt->execute([$searchedUsername]);
+    $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($user) {
+        header("Location: profile.php?id=" . $user['id']);
+        exit();
+    } else {
+        echo "User not found. Please try again.";
+    }
 }
 ?>
 
@@ -63,7 +78,6 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])) {
 </head>
 <body>
     <h1>Welcome to Music Booker</h1>
-
     <!-- Search Bar -->
     <form method="GET" action="">
         <h2>Search Services</h2>
@@ -81,7 +95,19 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])) {
 
         <button type="submit" name="search">Search</button>
     </form>
-
+    <!-- Profile Button -->
+    <div>
+        <a href="profile.php">
+            <button type="button">Profile</button>
+        </a>
+    </div>   
+    <!-- Search User -->
+    <h2>Search for a User</h2>
+    <form method="GET" action="homepage.php">
+        <label for="username">Username:</label>
+        <input type="text" id="username" name="username" placeholder="Enter username" required>
+        <button type="submit">Search</button>
+    </form>
     <!-- Trending Services -->
     <h2>Trending Services</h2>
     <?php if (!empty($trendingServices)): ?>
@@ -99,7 +125,6 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])) {
     <?php else: ?>
         <p>No trending services available.</p>
     <?php endif; ?>
-
     <!-- Search Results -->
     <?php if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])): ?>
         <h2>Search Results</h2>
@@ -121,4 +146,3 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])) {
     <?php endif; ?>
 </body>
 </html>
-

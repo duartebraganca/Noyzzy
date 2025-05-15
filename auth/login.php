@@ -13,15 +13,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $stmt->execute([$username]);
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    //$password_hash = password_hash($password, PASSWORD_DEFAULT);
-
-    if ($user && $password === $user['password_hash']) {
+    if ($user && password_verify($password, $user['password_hash'])) {
         $_SESSION['user'] = [
             'id' => $user['id'],
             'name' => $user['name'],
             'role' => $user['role']
         ];
         header("Location: homepage.php");
+        exit();
     } else {
         $error = "Invalid credentials.";
     }
@@ -29,11 +28,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 ?>
 
 <!DOCTYPE html>
-<h2>Login</h2>
-<?php if (!empty($error)) echo "<p style='color:red;'>$error</p>"; ?>
-<form method="POST" action="">
-    Username: <input type="text" name="username" required><br>
-    Password: <input type="password" name="password" required><br>
-    <button type="submit">Login</button>
-</form>
-<p>Don't have an account? <a href="register.php">Register here</a></p>
+    <h2>Login</h2>
+    <?php if (!empty($error)) echo "<p style='color:red;'>$error</p>"; ?>
+    <form method="POST" action="">
+        Username: <input type="text" name="username" required><br>
+        Password: <input type="password" name="password" required><br>
+        <button type="submit">Login</button>
+    </form>
+    <p>Don't have an account? <a href="register.php">Register here</a></p>
