@@ -17,14 +17,14 @@ INSERT INTO musician_profiles (user_id, bio, location, profile_picture, genres, 
 (7, 'Artista pop com banda completa, repertório moderno e energético.', 'Braga', NULL, '["Pop", "Rock"]', '["Voz", "Teclado"]');
 
 -- SERVICES
-INSERT INTO services (id, title, description, genre, min_duration_minutes, max_duration_minutes, price_per_hour, available, created_at) VALUES
-(1, 'Concerto acústico íntimo', 'Música pop e acústica para pequenos eventos.', 'Pop', 30, 60, 100.00, TRUE, CURRENT_TIMESTAMP),
-(2, 'Set romântico para casamentos', 'Músicas suaves para cerimónias e receções.', 'R&B', 60, 90, 120.00, TRUE, CURRENT_TIMESTAMP),
-(3, 'Saxofone ao vivo - Jazz clássico', 'Performance relaxante e envolvente para eventos elegantes.', 'Jazz', 60, 90, 150.00, TRUE, CURRENT_TIMESTAMP),
-(4, 'Recital de violino solo', 'Repertório clássico para ocasiões especiais.', 'Clássica', 45, 60, 100.00, TRUE, CURRENT_TIMESTAMP),
-(5, 'Concerto pop/rock animado', 'Show ao vivo com banda completa, ideal para festas.', 'Pop', 60, 120, 200.00, TRUE, CURRENT_TIMESTAMP),
-(6, 'Set de covers pop', 'Covers populares, ideal para aniversários e bares.', 'Pop', 45, 60, 120.00, TRUE, CURRENT_TIMESTAMP),
-(7, 'Dueto acústico romântico', 'Concerto acústico com voz e violino.', 'Acústico', 30, 60, 130.00, TRUE, CURRENT_TIMESTAMP);
+INSERT INTO services (id, user_id, title, description, genre, min_duration_minutes, max_duration_minutes, price_per_hour, available, created_at) VALUES
+(1,1, 'Concerto acústico íntimo', 'Música pop e acústica para pequenos eventos.', 'Pop', 30, 60, 100.00, TRUE, CURRENT_TIMESTAMP),
+(2,3, 'Set romântico para casamentos', 'Músicas suaves para cerimónias e receções.', 'R&B', 60, 90, 120.00, TRUE, CURRENT_TIMESTAMP),
+(3,3, 'Saxofone ao vivo - Jazz clássico', 'Performance relaxante e envolvente para eventos elegantes.', 'Jazz', 60, 90, 150.00, TRUE, CURRENT_TIMESTAMP),
+(4,5, 'Recital de violino solo', 'Repertório clássico para ocasiões especiais.', 'Clássica', 45, 60, 100.00, TRUE, CURRENT_TIMESTAMP),
+(5,5, 'Concerto pop/rock animado', 'Show ao vivo com banda completa, ideal para festas.', 'Pop', 60, 120, 200.00, TRUE, CURRENT_TIMESTAMP),
+(6,7, 'Set de covers pop', 'Covers populares, ideal para aniversários e bares.', 'Pop', 45, 60, 120.00, TRUE, CURRENT_TIMESTAMP),
+(7,7, 'Dueto acústico romântico', 'Concerto acústico com voz e violino.', 'Acústico', 30, 60, 130.00, TRUE, CURRENT_TIMESTAMP);
 
 -- SERVICE-MUSICIAN RELATION
 INSERT INTO service_musicians (service_id, musician_id) VALUES

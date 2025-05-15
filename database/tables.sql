@@ -26,7 +26,8 @@ CREATE TABLE musician_profiles (
 );
 
 CREATE TABLE services (
-    id SERIAL PRIMARY KEY,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     title VARCHAR(100),
     description TEXT,
     genre VARCHAR(50),
@@ -34,7 +35,8 @@ CREATE TABLE services (
     max_duration_minutes INT,
     price_per_hour NUMERIC(10, 2),
     available BOOLEAN DEFAULT TRUE,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    media_path TEXT DEFAULT null
 );
 
 CREATE TABLE service_musicians (

@@ -3,16 +3,16 @@ session_start();
 $pdo = new PDO('sqlite:../database/database.db');
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-// Fetch services 
 $stmt = $pdo->query("
-    SELECT s.id, s.title, s.description, s.genre, s.price_per_hour, AVG(r.rating) AS avg_rating
+    SELECT s.id, s.title, s.description, s.genre, s.price_per_hour, s.media_path, AVG(r.rating) AS avg_rating,
+           u.id AS author_id, u.name AS author_name, u.username AS author_username
     FROM services s
     LEFT JOIN reviews r ON s.id = r.service_id
+    LEFT JOIN users u ON s.user_id = u.id
     GROUP BY s.id
-    ORDER BY avg_rating DESC, s.created_at DESC
-    LIMIT 5
+    ORDER BY s.created_at DESC
 ");
-$trendingServices = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$allServices = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Handle search/filter form submission
 $searchResults = [];
@@ -23,7 +23,7 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])) {
     $minRating = is_numeric($_GET['min_rating']) ? (float)$_GET['min_rating'] : null;
 
     $query = "
-        SELECT s.id, s.title, s.description, s.genre, s.price_per_hour, AVG(r.rating) AS avg_rating
+        SELECT s.id, s.title, s.description, s.genre, s.price_per_hour, s.media_path, AVG(r.rating) AS avg_rating
         FROM services s
         LEFT JOIN reviews r ON s.id = r.service_id
         WHERE 1=1
@@ -52,7 +52,8 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])) {
     $stmt->execute($params);
     $searchResults = $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
-// user search
+
+// User search
 if (isset($_GET['username'])) {
     $searchedUsername = $_GET['username'];
 
@@ -108,22 +109,38 @@ if (isset($_GET['username'])) {
         <input type="text" id="username" name="username" placeholder="Enter username" required>
         <button type="submit">Search</button>
     </form>
-    <!-- Trending Services -->
-    <h2>Trending Services</h2>
-    <?php if (!empty($trendingServices)): ?>
+    <!-- List Service Button -->
+    <?php if ($_SESSION['user']['role'] === 'musician'): ?>
+        <div>
+            <a href="list_service.php">
+                <button type="button">List a New Service</button>
+            </a>
+        </div>
+    <?php endif; ?>
+    <!-- Services -->
+    <h2>All Services</h2>
+    <?php if (!empty($allServices)): ?>
         <ul>
-            <?php foreach ($trendingServices as $service): ?>
+            <?php foreach ($allServices as $service): ?>
                 <li>
                     <h3><?= htmlspecialchars($service['title']) ?></h3>
+                    <p>Author: 
+                        <a href="profile.php?id=<?= htmlspecialchars($service['author_id']) ?>">
+                            <?= htmlspecialchars($service['author_name']) ?> (<?= htmlspecialchars($service['author_username']) ?>)
+                        </a>
+                    </p>
                     <p><?= htmlspecialchars($service['description']) ?></p>
                     <p>Genre: <?= htmlspecialchars($service['genre']) ?></p>
                     <p>Price per Hour: €<?= htmlspecialchars($service['price_per_hour']) ?></p>
                     <p>Average Rating: <?= htmlspecialchars(number_format($service['avg_rating'], 1)) ?>/5</p>
+                    <?php if (!empty($service['media_path'])): ?>
+                        <img src="<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
+                    <?php endif; ?>
                 </li>
             <?php endforeach; ?>
         </ul>
     <?php else: ?>
-        <p>No trending services available.</p>
+        <p>No services available.</p>
     <?php endif; ?>
     <!-- Search Results -->
     <?php if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])): ?>
@@ -132,11 +149,19 @@ if (isset($_GET['username'])) {
             <ul>
                 <?php foreach ($searchResults as $service): ?>
                     <li>
-                        <h3><?= htmlspecialchars($service['title']) ?></h3>
+                    <h3><?= htmlspecialchars($service['title']) ?></h3>
+                    <p>Author: 
+                        <a href="profile.php?id=<?= htmlspecialchars($service['author_id']) ?>">
+                            <?= htmlspecialchars($service['author_name']) ?> (<?= htmlspecialchars($service['author_username']) ?>)
+                        </a>
+                    </p>
                         <p><?= htmlspecialchars($service['description']) ?></p>
                         <p>Genre: <?= htmlspecialchars($service['genre']) ?></p>
                         <p>Price per Hour: €<?= htmlspecialchars($service['price_per_hour']) ?></p>
                         <p>Average Rating: <?= htmlspecialchars(number_format($service['avg_rating'], 1)) ?>/5</p>
+                        <?php if (!empty($service['media_path'])): ?>
+                            <img src="<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
+                        <?php endif; ?>
                     </li>
                 <?php endforeach; ?>
             </ul>
