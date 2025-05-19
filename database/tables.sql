@@ -34,7 +34,8 @@ CREATE TABLE services (
     max_duration_minutes INT,
     price_per_hour NUMERIC(10, 2),
     available BOOLEAN DEFAULT TRUE,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    media_path TEXT DEFAULT null
 );
 
 CREATE TABLE service_musicians (

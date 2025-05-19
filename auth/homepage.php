@@ -3,18 +3,26 @@ session_start();
 $pdo = new PDO('sqlite:../database/database.db');
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-// Fetch services 
+// Main query: fetch all services and associated musicians
 $stmt = $pdo->query("
-    SELECT s.id, s.title, s.description, s.genre, s.price_per_hour, AVG(r.rating) AS avg_rating
+    SELECT 
+        s.id, 
+        s.title, 
+        s.description, 
+        s.genre, 
+        s.price_per_hour, 
+        AVG(r.rating) AS avg_rating,
+        GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ') AS musician_names
     FROM services s
+    LEFT JOIN service_musicians sm ON s.id = sm.service_id
+    LEFT JOIN users u ON sm.musician_id = u.id
     LEFT JOIN reviews r ON s.id = r.service_id
     GROUP BY s.id
-    ORDER BY avg_rating DESC, s.created_at DESC
-    LIMIT 5
+    ORDER BY s.created_at DESC
 ");
-$trendingServices = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$allServices = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-// Handle search/filter form submission
+// Handle service filter/search form
 $searchResults = [];
 if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])) {
     $genre = $_GET['genre'] ?? '';
@@ -23,8 +31,13 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])) {
     $minRating = is_numeric($_GET['min_rating']) ? (float)$_GET['min_rating'] : null;
 
     $query = "
-        SELECT s.id, s.title, s.description, s.genre, s.price_per_hour, AVG(r.rating) AS avg_rating
+        SELECT 
+            s.id, s.title, s.description, s.genre, s.price_per_hour, s.media_path,
+            AVG(r.rating) AS avg_rating,
+            GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ') AS musician_names
         FROM services s
+        LEFT JOIN service_musicians sm ON s.id = sm.service_id
+        LEFT JOIN users u ON sm.musician_id = u.id
         LEFT JOIN reviews r ON s.id = r.service_id
         WHERE 1=1
     ";
@@ -52,7 +65,8 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])) {
     $stmt->execute($params);
     $searchResults = $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
-// user search
+
+// Handle user search
 if (isset($_GET['username'])) {
     $searchedUsername = $_GET['username'];
 
@@ -78,6 +92,12 @@ if (isset($_GET['username'])) {
 </head>
 <body>
     <h1>Welcome to Music Booker</h1>
+
+    <!-- ✅ Show success message after publishing a service -->
+    <?php if (isset($_GET['success']) && $_GET['success'] === 'service_created'): ?>
+        <p style="color: green;"><strong>Service successfully created!</strong></p>
+    <?php endif; ?>
+
     <!-- Search Bar -->
     <form method="GET" action="">
         <h2>Search Services</h2>
@@ -95,12 +115,14 @@ if (isset($_GET['username'])) {
 
         <button type="submit" name="search">Search</button>
     </form>
+
     <!-- Profile Button -->
     <div>
         <a href="profile.php">
             <button type="button">Profile</button>
         </a>
     </div>   
+
     <!-- Search User -->
     <h2>Search for a User</h2>
     <form method="GET" action="homepage.php">
@@ -108,24 +130,39 @@ if (isset($_GET['username'])) {
         <input type="text" id="username" name="username" placeholder="Enter username" required>
         <button type="submit">Search</button>
     </form>
-    <!-- Trending Services -->
-    <h2>Trending Services</h2>
-    <?php if (!empty($trendingServices)): ?>
+
+    <!-- List Service Button -->
+    <?php if ($_SESSION['user']['role'] === 'musician'): ?>
+        <div>
+            <a href="list_service.php">
+                <button type="button">List a New Service</button>
+            </a>
+        </div>
+    <?php endif; ?>
+
+    <!-- All Services Section -->
+    <h2>All Services</h2>
+    <?php if (!empty($allServices)): ?>
         <ul>
-            <?php foreach ($trendingServices as $service): ?>
+            <?php foreach ($allServices as $service): ?>
                 <li>
                     <h3><?= htmlspecialchars($service['title']) ?></h3>
+                    <p><strong>Musicians:</strong> <?= htmlspecialchars($service['musician_names']) ?></p>
                     <p><?= htmlspecialchars($service['description']) ?></p>
                     <p>Genre: <?= htmlspecialchars($service['genre']) ?></p>
                     <p>Price per Hour: €<?= htmlspecialchars($service['price_per_hour']) ?></p>
                     <p>Average Rating: <?= htmlspecialchars(number_format($service['avg_rating'], 1)) ?>/5</p>
+                    <?php if (!empty($service['media_path'])): ?>
+                        <img src="<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
+                    <?php endif; ?>
                 </li>
             <?php endforeach; ?>
         </ul>
     <?php else: ?>
-        <p>No trending services available.</p>
+        <p>No services available.</p>
     <?php endif; ?>
-    <!-- Search Results -->
+
+    <!-- Search Results Section -->
     <?php if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])): ?>
         <h2>Search Results</h2>
         <?php if (!empty($searchResults)): ?>
@@ -133,10 +170,14 @@ if (isset($_GET['username'])) {
                 <?php foreach ($searchResults as $service): ?>
                     <li>
                         <h3><?= htmlspecialchars($service['title']) ?></h3>
+                        <p><strong>Musicians:</strong> <?= htmlspecialchars($service['musician_names']) ?></p>
                         <p><?= htmlspecialchars($service['description']) ?></p>
                         <p>Genre: <?= htmlspecialchars($service['genre']) ?></p>
                         <p>Price per Hour: €<?= htmlspecialchars($service['price_per_hour']) ?></p>
                         <p>Average Rating: <?= htmlspecialchars(number_format($service['avg_rating'], 1)) ?>/5</p>
+                        <?php if (!empty($service['media_path'])): ?>
+                            <img src="<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
+                        <?php endif; ?>
                     </li>
                 <?php endforeach; ?>
             </ul>
