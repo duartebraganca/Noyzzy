@@ -4,6 +4,7 @@ DROP TABLE IF EXISTS bookings;
 DROP TABLE IF EXISTS services;
 DROP TABLE IF EXISTS musician_profiles;
 DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS genres;
 
 CREATE TABLE users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -25,12 +26,17 @@ CREATE TABLE musician_profiles (
     instruments TEXT[] 
 );
 
+CREATE TABLE genres (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name VARCHAR(50) UNIQUE NOT NULL
+);
+
 CREATE TABLE services (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     title VARCHAR(100),
     description TEXT,
-    genre VARCHAR(50),
+    genre_id INT NOT NULL REFERENCES genres(id) ON DELETE RESTRICT,
     min_duration_minutes INT,
     max_duration_minutes INT,
     price_per_hour NUMERIC(10, 2),

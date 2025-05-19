@@ -18,6 +18,20 @@
         exit();
     }
 
+    // Handle adding a new genre
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_genre'])) {
+        $newGenre = trim($_POST['new_genre']);
+        if (!empty($newGenre)) {
+            $stmt = $pdo->prepare("INSERT INTO genres (name) VALUES (?)");
+            try {
+                $stmt->execute([$newGenre]);
+                echo "<p>Genre '$newGenre' added successfully!</p>";
+            } catch (PDOException $e) {
+                echo "<p>Error: " . htmlspecialchars($e->getMessage()) . "</p>";
+            }
+        }
+    }
+
     $stmt = $pdo->prepare("SELECT name, username, email, created_at, profile_picture, role FROM users WHERE id = ?");
     $stmt->execute([$userId]);
     $user = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -75,6 +89,17 @@
             <button type="button">Edit Profile</button>
         </a>
     </div>
+    <?php endif; ?>
+    <!-- Manage Genres -->
+    <?php if ($_SESSION['user']['role'] === 'admin'): ?>
+        <div>
+            <h2>Manage Genres</h2>
+            <form method="POST" action="">
+                <label for="new_genre">Add New Genre:</label>
+                <input type="text" id="new_genre" name="new_genre" placeholder="Enter genre name" required>
+                <button type="submit" name="add_genre">Add Genre</button>
+            </form>
+        </div>
     <?php endif; ?>
 </body>
 </html>
