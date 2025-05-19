@@ -35,10 +35,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <body>
 <div class="container">
     <div class="left-panel">
-        <img src="pfp.png" alt="Balloon Image">
+        <img src="../uploads/login_pic.png" alt="Balloon Image">
     </div>
     <div class="right-panel">
-        <h2>Login</h2>
+        <h2>Welcome Back!</h2>
         <?php if (!empty($error)) echo "<p class='error'>$error</p>"; ?>
         <form method="POST" action="">
             <input type="text" name="username" placeholder="Enter your Username" required>
