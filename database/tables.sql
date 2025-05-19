@@ -33,7 +33,6 @@ CREATE TABLE genres (
 
 CREATE TABLE services (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     title VARCHAR(100),
     description TEXT,
     genre_id INT NOT NULL REFERENCES genres(id) ON DELETE RESTRICT,

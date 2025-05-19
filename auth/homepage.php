@@ -3,19 +3,28 @@ session_start();
 $pdo = new PDO('sqlite:../database/database.db');
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
+// Main query: fetch all services and associated musicians
 $stmt = $pdo->query("
-    SELECT s.id, s.title, s.description, g.name AS genre, s.price_per_hour, s.media_path, AVG(r.rating) AS avg_rating,
-           u.id AS author_id, u.name AS author_name, u.username AS author_username
+    SELECT 
+        s.id, 
+        s.title, 
+        s.description, 
+        g.name AS genre, 
+        s.price_per_hour, 
+        s.media_path, 
+        AVG(r.rating) AS avg_rating,
+        GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ') AS musician_names
     FROM services s
+    LEFT JOIN service_musicians sm ON s.id = sm.service_id
+    LEFT JOIN users u ON sm.musician_id = u.id
     LEFT JOIN reviews r ON s.id = r.service_id
-    LEFT JOIN users u ON s.user_id = u.id
     LEFT JOIN genres g ON s.genre_id = g.id
     GROUP BY s.id
     ORDER BY s.created_at DESC
 ");
 $allServices = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-// Handle search/filter form submission
+// Handle service filter/search form
 $searchResults = [];
 if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])) {
     $genre = $_GET['genre'] ?? '';
@@ -24,8 +33,13 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])) {
     $minRating = is_numeric($_GET['min_rating']) ? (float)$_GET['min_rating'] : null;
 
     $query = "
-        SELECT s.id, s.title, s.description, g.name AS genre, s.price_per_hour, s.media_path, AVG(r.rating) AS avg_rating
+        SELECT 
+            s.id, s.title, s.description, s.genre, s.price_per_hour, s.media_path,
+            AVG(r.rating) AS avg_rating,
+            GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ') AS musician_names
         FROM services s
+        LEFT JOIN service_musicians sm ON s.id = sm.service_id
+        LEFT JOIN users u ON sm.musician_id = u.id
         LEFT JOIN reviews r ON s.id = r.service_id
         LEFT JOIN genres g ON s.genre_id = g.id
         WHERE 1=1
@@ -55,7 +69,7 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])) {
     $searchResults = $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
-// User search
+// Handle user search
 if (isset($_GET['username'])) {
     $searchedUsername = $_GET['username'];
 
@@ -81,6 +95,12 @@ if (isset($_GET['username'])) {
 </head>
 <body>
     <h1>Welcome to Music Booker</h1>
+
+    <!-- ✅ Show success message after publishing a service -->
+    <?php if (isset($_GET['success']) && $_GET['success'] === 'service_created'): ?>
+        <p style="color: green;"><strong>Service successfully created!</strong></p>
+    <?php endif; ?>
+
     <!-- Search Bar -->
     <form method="GET" action="">
         <h2>Search Services</h2>
@@ -98,12 +118,14 @@ if (isset($_GET['username'])) {
 
         <button type="submit" name="search">Search</button>
     </form>
+
     <!-- Profile Button -->
     <div>
         <a href="profile.php">
             <button type="button">Profile</button>
         </a>
     </div>   
+
     <!-- Search User -->
     <h2>Search for a User</h2>
     <form method="GET" action="homepage.php">
@@ -111,6 +133,7 @@ if (isset($_GET['username'])) {
         <input type="text" id="username" name="username" placeholder="Enter username" required>
         <button type="submit">Search</button>
     </form>
+
     <!-- List Service Button -->
     <?php if ($_SESSION['user']['role'] === 'musician'): ?>
         <div>
@@ -119,18 +142,15 @@ if (isset($_GET['username'])) {
             </a>
         </div>
     <?php endif; ?>
-    <!-- Services -->
+
+    <!-- All Services Section -->
     <h2>All Services</h2>
     <?php if (!empty($allServices)): ?>
         <ul>
             <?php foreach ($allServices as $service): ?>
                 <li>
                     <h3><?= htmlspecialchars($service['title']) ?></h3>
-                    <p>Author: 
-                        <a href="profile.php?id=<?= htmlspecialchars($service['author_id']) ?>">
-                            <?= htmlspecialchars($service['author_name']) ?> (<?= htmlspecialchars($service['author_username']) ?>)
-                        </a>
-                    </p>
+                    <p><strong>Musicians:</strong> <?= htmlspecialchars($service['musician_names']) ?></p>
                     <p><?= htmlspecialchars($service['description']) ?></p>
                     <p>Genre: <?= htmlspecialchars($service['genre']) ?></p>
                     <p>Price per Hour: €<?= htmlspecialchars($service['price_per_hour']) ?></p>
@@ -144,19 +164,16 @@ if (isset($_GET['username'])) {
     <?php else: ?>
         <p>No services available.</p>
     <?php endif; ?>
-    <!-- Search Results -->
+
+    <!-- Search Results Section -->
     <?php if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])): ?>
         <h2>Search Results</h2>
         <?php if (!empty($searchResults)): ?>
             <ul>
                 <?php foreach ($searchResults as $service): ?>
                     <li>
-                    <h3><?= htmlspecialchars($service['title']) ?></h3>
-                    <p>Author: 
-                        <a href="profile.php?id=<?= htmlspecialchars($service['author_id']) ?>">
-                            <?= htmlspecialchars($service['author_name']) ?> (<?= htmlspecialchars($service['author_username']) ?>)
-                        </a>
-                    </p>
+                        <h3><?= htmlspecialchars($service['title']) ?></h3>
+                        <p><strong>Musicians:</strong> <?= htmlspecialchars($service['musician_names']) ?></p>
                         <p><?= htmlspecialchars($service['description']) ?></p>
                         <p>Genre: <?= htmlspecialchars($service['genre']) ?></p>
                         <p>Price per Hour: €<?= htmlspecialchars($service['price_per_hour']) ?></p>

@@ -1,13 +1,13 @@
 -- USERS
-INSERT INTO users (id, name, username, email, password_hash, role, created_at) VALUES
-(1, 'Ana Silva', 'ana' ,'ana@music.pt', 'hash123', 'musician', CURRENT_TIMESTAMP),
-(2, 'Bruno Costa', 'bruno', 'bruno@eventos.com', 'hash234', 'client', CURRENT_TIMESTAMP),
-(3, 'Carla Mendes', 'carla' ,'carla@jazzin.pt', 'hash345', 'musician', CURRENT_TIMESTAMP),
-(4, 'Daniel Rocha', 'daniel' ,'daniel@clientmail.com', 'hash456', 'client', CURRENT_TIMESTAMP),
-(5, 'Elisa Martins', 'elisa', 'elisa@violin.pt', 'hash567', 'musician', CURRENT_TIMESTAMP),
-(6, 'Filipe Gomes', 'filipe', 'filipe@clientmail.com', 'hash678', 'client', CURRENT_TIMESTAMP),
-(7, 'Gabriela Lopes', 'gabriela', 'gabriela@popmusic.pt', 'hash789', 'musician', CURRENT_TIMESTAMP),
-(8, 'Helena Ferreira', 'helena', 'admin@musicbooker.com', 'adminhash', 'admin', CURRENT_TIMESTAMP);
+INSERT INTO users (name, username, email, password_hash, role, created_at) VALUES
+('Ana Silva', 'ana', 'ana@music.pt', 'hash123', 'musician', CURRENT_TIMESTAMP),
+('Bruno Costa', 'bruno', 'bruno@eventos.com', 'hash234', 'client', CURRENT_TIMESTAMP),
+('Carla Mendes', 'carla', 'carla@jazzin.pt', 'hash345', 'musician', CURRENT_TIMESTAMP),
+('Daniel Rocha', 'daniel', 'daniel@clientmail.com', 'hash456', 'client', CURRENT_TIMESTAMP),
+('Elisa Martins', 'elisa', 'elisa@violin.pt', 'hash567', 'musician', CURRENT_TIMESTAMP),
+('Filipe Gomes', 'filipe', 'filipe@clientmail.com', 'hash678', 'client', CURRENT_TIMESTAMP),
+('Gabriela Lopes', 'gabriela', 'gabriela@popmusic.pt', 'hash789', 'musician', CURRENT_TIMESTAMP),
+('Helena Ferreira', 'helena', 'admin@musicbooker.com', 'adminhash', 'admin', CURRENT_TIMESTAMP);
 
 -- MUSICIAN PROFILES
 INSERT INTO musician_profiles (user_id, bio, location, profile_picture, genres, instruments) VALUES
@@ -17,14 +17,14 @@ INSERT INTO musician_profiles (user_id, bio, location, profile_picture, genres, 
 (7, 'Artista pop com banda completa, repertório moderno e energético.', 'Braga', NULL, '["Pop", "Rock"]', '["Voz", "Teclado"]');
 
 -- SERVICES
-INSERT INTO services (id, user_id, title, description, genre_id, min_duration_minutes, max_duration_minutes, price_per_hour, available, created_at) VALUES
-(1, 1, 'Concerto acústico íntimo', 'Música pop e acústica para pequenos eventos.', 1, 30, 60, 100.00, TRUE, CURRENT_TIMESTAMP), -- Pop
-(2, 3, 'Set romântico para casamentos', 'Músicas suaves para cerimónias e receções.', 1, 60, 90, 120.00, TRUE, CURRENT_TIMESTAMP), -- Pop
-(3, 3, 'Saxofone ao vivo - Jazz clássico', 'Performance relaxante e envolvente para eventos elegantes.', 3, 60, 90, 150.00, TRUE, CURRENT_TIMESTAMP), -- Jazz
-(4, 5, 'Recital de violino solo', 'Repertório clássico para ocasiões especiais.', 4, 45, 60, 100.00, TRUE, CURRENT_TIMESTAMP), -- Classical
-(5, 5, 'Concerto pop/rock animado', 'Show ao vivo com banda completa, ideal para festas.', 1, 60, 120, 200.00, TRUE, CURRENT_TIMESTAMP), -- Pop
-(6, 7, 'Set de covers pop', 'Covers populares, ideal para aniversários e bares.', 1, 45, 60, 120.00, TRUE, CURRENT_TIMESTAMP), -- Pop
-(7, 7, 'Dueto acústico romântico', 'Concerto acústico com voz e violino.', 9, 30, 60, 130.00, TRUE, CURRENT_TIMESTAMP); -- Acoustic
+INSERT INTO services (title, description, genre_id, min_duration_minutes, max_duration_minutes, price_per_hour, available, created_at) VALUES
+('Concerto acústico íntimo', 'Música pop e acústica para pequenos eventos.', 1, 30, 60, 100.00, TRUE, CURRENT_TIMESTAMP),
+('Set romântico para casamentos', 'Músicas suaves para cerimónias e receções.', 1, 60, 90, 120.00, TRUE, CURRENT_TIMESTAMP),
+('Saxofone ao vivo - Jazz clássico', 'Performance relaxante e envolvente para eventos elegantes.', 3, 60, 90, 150.00, TRUE, CURRENT_TIMESTAMP),
+('Recital de violino solo', 'Repertório clássico para ocasiões especiais.', 4, 45, 60, 100.00, TRUE, CURRENT_TIMESTAMP),
+('Concerto pop/rock animado', 'Show ao vivo com banda completa, ideal para festas.', 1, 60, 120, 200.00, TRUE, CURRENT_TIMESTAMP),
+('Set de covers pop', 'Covers populares, ideal para aniversários e bares.', 1, 45, 60, 120.00, TRUE, CURRENT_TIMESTAMP),
+('Dueto acústico romântico', 'Concerto acústico com voz e violino.', 9, 30, 60, 130.00, TRUE, CURRENT_TIMESTAMP);
 
 -- SERVICE-MUSICIAN RELATION
 INSERT INTO service_musicians (service_id, musician_id) VALUES
@@ -35,16 +35,16 @@ INSERT INTO service_musicians (service_id, musician_id) VALUES
 (5, 7),
 (6, 7),
 (7, 1),
-(7, 5); -- Ana Silva + Elisa Martins
+(7, 5);
 
 -- BOOKINGS
-INSERT INTO bookings (id, service_id, client_id, event_date, location, status, created_at) VALUES
-(1, 1, 2, '2025-05-10 18:00:00', 'Lisboa - Casa privada', 'accepted', CURRENT_TIMESTAMP),
-(2, 3, 4, '2025-06-15 20:00:00', 'Porto - Restaurante Jazz Club', 'pending', CURRENT_TIMESTAMP),
-(3, 5, 6, '2025-07-01 22:00:00', 'Braga - Evento corporativo', 'accepted', CURRENT_TIMESTAMP),
-(4, 2, 4, '2025-06-21 15:00:00', 'Cascais - Quinta para casamentos', 'completed', CURRENT_TIMESTAMP),
-(5, 4, 2, '2025-08-10 17:00:00', 'Coimbra - Palácio da Música', 'cancelled', CURRENT_TIMESTAMP),
-(6, 7, 6, '2025-08-20 19:00:00', 'Sintra - Pousada Real', 'pending', CURRENT_TIMESTAMP);
+INSERT INTO bookings (service_id, client_id, event_date, location, status, created_at) VALUES
+(1, 2, '2025-05-10 18:00:00', 'Lisboa - Casa privada', 'accepted', CURRENT_TIMESTAMP),
+(3, 4, '2025-06-15 20:00:00', 'Porto - Restaurante Jazz Club', 'pending', CURRENT_TIMESTAMP),
+(5, 6, '2025-07-01 22:00:00', 'Braga - Evento corporativo', 'accepted', CURRENT_TIMESTAMP),
+(2, 4, '2025-06-21 15:00:00', 'Cascais - Quinta para casamentos', 'completed', CURRENT_TIMESTAMP),
+(4, 2, '2025-08-10 17:00:00', 'Coimbra - Palácio da Música', 'cancelled', CURRENT_TIMESTAMP),
+(7, 6, '2025-08-20 19:00:00', 'Sintra - Pousada Real', 'pending', CURRENT_TIMESTAMP);
 
 -- REVIEWS
 INSERT INTO reviews (service_id, client_id, rating, comment, created_at) VALUES
