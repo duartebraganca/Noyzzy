@@ -69,6 +69,12 @@ $reviews = $stmt->fetchAll(PDO::FETCH_ASSOC);
     ?>
     <p><strong>Musicians:</strong> <?= $musicians ? implode(', ', $musicians) : '—' ?></p>
 
+    <div>
+        <a href="homepage.php">
+            <button type="button">Home Page</button>
+        </a>
+    </div>  
+
     <h2>Reviews</h2>
     <?php if ($reviews): ?>
         <ul>

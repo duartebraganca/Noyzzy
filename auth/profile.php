@@ -143,7 +143,12 @@ $services = $serviceStmt->fetchAll(PDO::FETCH_ASSOC);
         <ul>
             <?php foreach ($services as $service): ?>
                 <li>
-                    <strong><?= htmlspecialchars($service['title']) ?></strong> (<?= htmlspecialchars($service['genre']) ?>) — <?= htmlspecialchars($service['created_at']) ?>
+                    <strong>
+                        <a href="service.php?id=<?= htmlspecialchars($service['id']) ?>">
+                            <?= htmlspecialchars($service['title']) ?>
+                        </a>
+                    </strong>
+                    (<?= htmlspecialchars($service['genre']) ?>) — <?= htmlspecialchars($service['created_at']) ?>
                 </li>
             <?php endforeach; ?>
         </ul>
