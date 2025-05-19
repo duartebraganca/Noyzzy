@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['promote_to_admin']) &
     exit();
 }
 
-$stmt = $pdo->prepare("SELECT name, username, email, created_at, profile_picture, role FROM users WHERE id = ?");
+$stmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");
 $stmt->execute([$userId]);
 $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -27,12 +27,13 @@ if (!$user) {
     exit();
 }
 
-$name = $user['name'] ?? '';
-$username = $user['username'] ?? '';
-$email = $user['email'] ?? '';
-$createdAt = $user['created_at'] ?? '';
-$profilePicture = $user['profile_picture'] ?? '';
-$role = $user['role'] ?? ''; 
+// Fetch musician profile if user is a musician
+$musicianProfile = null;
+if ($user['role'] === 'musician') {
+    $stmt = $pdo->prepare("SELECT * FROM musician_profiles WHERE user_id = ?");
+    $stmt->execute([$userId]);
+    $musicianProfile = $stmt->fetch(PDO::FETCH_ASSOC);
+}
 
 // Fetch services where user is a listed musician
 $serviceStmt = $pdo->prepare("
@@ -49,26 +50,27 @@ $services = $serviceStmt->fetchAll(PDO::FETCH_ASSOC);
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Profile</title>
+    <title><?= htmlspecialchars($user['name']) ?>'s Profile</title>
     <link rel="stylesheet" href="../styles/profile.css">
 </head>
 <body>
-    <h1>Profile</h1>
+    <h1><?= htmlspecialchars($user['name']) ?> (<?= htmlspecialchars($user['username']) ?>)</h1>
     <div class="profile-container">
-        <img src="/uploads/profile_pictures/<?= htmlspecialchars($profilePicture) ?>" 
-             onerror="this.onerror=null; this.src='<?= htmlspecialchars($profilePicture) ?>'" 
+        <img src="/uploads/profile_pictures/<?= htmlspecialchars($user['profile_picture']) ?>" 
+             onerror="this.onerror=null; this.src='<?= htmlspecialchars($user['profile_picture']) ?>'" 
              alt="Profile Picture" class="profile-picture" width="100" height="100">
 
-        <?php if ($_SESSION['user']['role'] === 'admin' && $role !== 'admin'): ?>
+        <?php if ($_SESSION['user']['role'] === 'admin' && $user['role'] !== 'admin'): ?>
             <form method="POST" action="">
                 <button type="submit" name="promote_to_admin" class="admin-button">Promote to Admin</button>
             </form>
         <?php endif; ?>
 
-        <p><strong>Name:</strong> <?= htmlspecialchars($name) ?></p>
-        <p><strong>Username:</strong> <?= htmlspecialchars($username) ?></p>
-        <p><strong>Email:</strong> <?= htmlspecialchars($email) ?></p>
-        <p><strong>Account Created:</strong> <?= htmlspecialchars($createdAt) ?></p>
+        <p><strong>Name:</strong> <?= htmlspecialchars($user['name']) ?></p>
+        <p><strong>Username:</strong> <?= htmlspecialchars($user['username']) ?></p>
+        <p><strong>Email:</strong> <?= htmlspecialchars($user['email']) ?></p>
+        <p><strong>Account Created:</strong> <?= htmlspecialchars($user['created_at']) ?></p>
+        <p><strong>Role:</strong> <?= htmlspecialchars($user['role']) ?></p>
     </div>
 
     <div>
@@ -79,6 +81,23 @@ $services = $serviceStmt->fetchAll(PDO::FETCH_ASSOC);
         <div>
             <a href="edit_profile.php"><button type="button">Edit Profile</button></a>
         </div>
+    <?php endif; ?>
+
+    <?php if ($musicianProfile): ?>
+        <p><strong>Bio:</strong> <?= htmlspecialchars($musicianProfile['bio']) ?></p>
+        <p><strong>Location:</strong> <?= htmlspecialchars($musicianProfile['location']) ?></p>
+        <p><strong>Genres:</strong>
+            <?php
+            $genres = json_decode($musicianProfile['genres'], true);
+            echo $genres ? htmlspecialchars(implode(', ', $genres)) : '—';
+            ?>
+        </p>
+        <p><strong>Instruments:</strong>
+            <?php
+            $instruments = json_decode($musicianProfile['instruments'], true);
+            echo $instruments ? htmlspecialchars(implode(', ', $instruments)) : '—';
+            ?>
+        </p>
     <?php endif; ?>
 
     <?php if (!empty($services)): ?>
