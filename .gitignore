@@ -1,0 +1,12 @@
+# Ignore the uploads folder
+uploads/
+
+# Ignore the database file
+*.db
+
+# Ignore other common files
+*.log
+*.env
+.DS_Store
+node_modules/
+vendor/
