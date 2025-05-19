@@ -83,6 +83,12 @@ $services = $serviceStmt->fetchAll(PDO::FETCH_ASSOC);
         </div>
     <?php endif; ?>
 
+    <div>
+        <a href="homepage.php">
+            <button type="button">Home Page</button>
+        </a>
+    </div>   
+
     <?php if ($musicianProfile): ?>
         <p><strong>Bio:</strong> <?= htmlspecialchars($musicianProfile['bio']) ?></p>
         <p><strong>Location:</strong> <?= htmlspecialchars($musicianProfile['location']) ?></p>

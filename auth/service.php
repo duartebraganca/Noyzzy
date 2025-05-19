@@ -30,7 +30,7 @@ if (!$service) {
 
 // Fetch reviews
 $stmt = $pdo->prepare("
-    SELECT r.*, u.name, u.username
+    SELECT r.*, u.name, u.username, r.client_id
     FROM reviews r
     LEFT JOIN users u ON r.client_id = u.id
     WHERE r.service_id = ?
@@ -74,7 +74,11 @@ $reviews = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <ul>
             <?php foreach ($reviews as $review): ?>
                 <li>
-                    <strong><?= htmlspecialchars($review['name'] ?? 'Unknown') ?> (<?= htmlspecialchars($review['username'] ?? '') ?>):</strong>
+                    <strong>
+                        <a href="profile.php?id=<?= htmlspecialchars($review['client_id']) ?>">
+                            <?= htmlspecialchars($review['name'] ?? 'Unknown') ?> (<?= htmlspecialchars($review['username'] ?? '') ?>)
+                        </a>
+                    </strong>:
                     <span>Rating: <?= htmlspecialchars($review['rating']) ?>/5</span><br>
                     <span><?= htmlspecialchars($review['comment']) ?></span><br>
                     <small><?= htmlspecialchars($review['created_at']) ?></small>
