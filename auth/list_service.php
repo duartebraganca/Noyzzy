@@ -6,12 +6,46 @@ if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'musician') {
     header("Location: homepage.php?error=unauthorized");
     exit();
 }
+
 $pdo = new PDO('sqlite:../database/database.db');
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
 // Fetch genres from the database
 $stmt = $pdo->query("SELECT id, name FROM genres ORDER BY name ASC");
 $genres = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+// Check if editing an existing service
+$serviceId = $_GET['id'] ?? null;
+$service = null;
+
+if ($serviceId) {
+    // Fetch the existing service details
+    $stmt = $pdo->prepare("
+        SELECT s.*, 
+               GROUP_CONCAT(u.username) AS musician_usernames,
+               GROUP_CONCAT(sm.musician_id) AS musician_ids
+        FROM services s
+        LEFT JOIN service_musicians sm ON s.id = sm.service_id
+        LEFT JOIN users u ON sm.musician_id = u.id
+        WHERE s.id = ?
+        GROUP BY s.id
+    ");
+    $stmt->execute([$serviceId]);
+    $service = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$service) {
+        echo "Service not found.";
+        exit();
+    }
+
+    // Ensure the logged-in user is one of the authors
+    $loggedInUserId = $_SESSION['user']['id'];
+    $musicianIds = explode(',', $service['musician_ids'] ?? '');
+    if (!in_array($loggedInUserId, $musicianIds)) {
+        echo "You are not authorized to edit this service.";
+        exit();
+    }
+}
 
 // Handle form submission
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -23,15 +57,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $maxDuration = intval($_POST['max_duration'] ?? 0);
     $mentionedUsernames = array_map('trim', explode(',', $_POST['mentioned_users'] ?? ''));
     $userId = $_SESSION['user']['id'];
-    
-    // Check required fields
+
+    // Validate required fields
     if (!$title || !$description || !$genreId || $pricePerHour <= 0 || $minDuration <= 0 || $maxDuration <= 0) {
         echo "Please fill in all required fields with valid values.";
         exit();
     }
 
+    // Handle file upload
     $uploadDir = '../uploads/service_media/';
-    $mediaPath = null;
+    $mediaPath = $service['media_path'] ?? null;
 
     if (!is_dir($uploadDir)) {
         mkdir($uploadDir, 0755, true); // Create the upload directory if it doesn't exist
@@ -49,72 +84,107 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
     }
 
-    $stmt = $pdo->prepare("
-        INSERT INTO services (title, description, genre_id, price_per_hour, min_duration_minutes, max_duration_minutes, created_at, media_path)
-        VALUES (?, ?, ?, ?, ?, ?, datetime('now'), ?)
-    ");
-    $stmt->execute([$title, $description, $genreId, $pricePerHour, $minDuration, $maxDuration, $mediaPath]);
-    $serviceId = $pdo->lastInsertId();
+    if ($serviceId) {
+        // Update the existing service
+        $stmt = $pdo->prepare("
+            UPDATE services
+            SET title = ?, description = ?, genre_id = ?, price_per_hour = ?, min_duration_minutes = ?, max_duration_minutes = ?, media_path = ?
+            WHERE id = ?
+        ");
+        $stmt->execute([$title, $description, $genreId, $pricePerHour, $minDuration, $maxDuration, $mediaPath, $serviceId]);
 
-    // Link the current user to the service
-    $stmt = $pdo->prepare("INSERT INTO service_musicians (service_id, musician_id) VALUES (?, ?)");
-    $stmt->execute([$serviceId, $userId]);
+        // Update mentioned musicians
+        $stmt = $pdo->prepare("DELETE FROM service_musicians WHERE service_id = ?");
+        $stmt->execute([$serviceId]);
 
-    // Link mentioned musicians to the service
-    foreach ($mentionedUsernames as $username) {
-        if ($username === '') continue;
-        $stmt = $pdo->prepare("SELECT id FROM users WHERE username = ? AND role = 'musician'");
-        $stmt->execute([$username]);
-        $mentionedUser = $stmt->fetch(PDO::FETCH_ASSOC);
-        if ($mentionedUser) {
-            $stmt = $pdo->prepare("INSERT OR IGNORE INTO service_musicians (service_id, musician_id) VALUES (?, ?)");
-            $stmt->execute([$serviceId, $mentionedUser['id']]);
+        $stmt = $pdo->prepare("INSERT INTO service_musicians (service_id, musician_id) VALUES (?, ?)");
+        $stmt->execute([$serviceId, $userId]);
+
+        foreach ($mentionedUsernames as $username) {
+            if ($username === '') continue;
+            $stmt = $pdo->prepare("SELECT id FROM users WHERE username = ? AND role = 'musician'");
+            $stmt->execute([$username]);
+            $mentionedUser = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($mentionedUser) {
+                $stmt = $pdo->prepare("INSERT OR IGNORE INTO service_musicians (service_id, musician_id) VALUES (?, ?)");
+                $stmt->execute([$serviceId, $mentionedUser['id']]);
+            }
         }
-    }
 
-    header("Location: homepage.php?success=service_created");
-    exit();
+        header("Location: service.php?id=$serviceId&success=service_updated");
+        exit();
+    } else {
+        // Create a new service
+        $stmt = $pdo->prepare("
+            INSERT INTO services (title, description, genre_id, price_per_hour, min_duration_minutes, max_duration_minutes, created_at, media_path)
+            VALUES (?, ?, ?, ?, ?, ?, datetime('now'), ?)
+        ");
+        $stmt->execute([$title, $description, $genreId, $pricePerHour, $minDuration, $maxDuration, $mediaPath]);
+        $serviceId = $pdo->lastInsertId();
+
+        // Link the current user to the service
+        $stmt = $pdo->prepare("INSERT INTO service_musicians (service_id, musician_id) VALUES (?, ?)");
+        $stmt->execute([$serviceId, $userId]);
+
+        // Link mentioned musicians to the service
+        foreach ($mentionedUsernames as $username) {
+            if ($username === '') continue;
+            $stmt = $pdo->prepare("SELECT id FROM users WHERE username = ? AND role = 'musician'");
+            $stmt->execute([$username]);
+            $mentionedUser = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($mentionedUser) {
+                $stmt = $pdo->prepare("INSERT OR IGNORE INTO service_musicians (service_id, musician_id) VALUES (?, ?)");
+                $stmt->execute([$serviceId, $mentionedUser['id']]);
+            }
+        }
+
+        header("Location: homepage.php?success=service_created");
+        exit();
+    }
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>List Your Service</title>
+    <title><?= $serviceId ? 'Edit Service' : 'List a New Service' ?></title>
 </head>
 <body>
-    <h1>List a New Music Service</h1>
+    <h1><?= $serviceId ? 'Edit Service' : 'List a New Service' ?></h1>
     <form method="POST" enctype="multipart/form-data">
         <label for="title">Service Title:</label>
-        <input type="text" name="title" id="title" required><br>
+        <input type="text" name="title" id="title" value="<?= htmlspecialchars($service['title'] ?? '') ?>" required><br>
 
         <label for="description">Description:</label>
-        <textarea name="description" id="description" required></textarea><br>
+        <textarea name="description" id="description" required><?= htmlspecialchars($service['description'] ?? '') ?></textarea><br>
 
         <label for="genre">Music Genre:</label>
         <select name="genre_id" id="genre" required>
             <option value="">Select a Genre</option>
             <?php foreach ($genres as $genre): ?>
-                <option value="<?= htmlspecialchars($genre['id']) ?>"><?= htmlspecialchars($genre['name']) ?></option>
+                <option value="<?= htmlspecialchars($genre['id']) ?>" <?= isset($service['genre_id']) && $service['genre_id'] == $genre['id'] ? 'selected' : '' ?>>
+                    <?= htmlspecialchars($genre['name']) ?>
+                </option>
             <?php endforeach; ?>
         </select><br>
 
         <label for="price_per_hour">Hourly Rate (€):</label>
-        <input type="number" step="0.01" name="price_per_hour" id="price_per_hour" required><br>
+        <input type="number" step="0.01" name="price_per_hour" id="price_per_hour" value="<?= htmlspecialchars($service['price_per_hour'] ?? '') ?>" required><br>
 
         <label for="min_duration">Minimum Booking (min):</label>
-        <input type="number" name="min_duration" id="min_duration" required><br>
+        <input type="number" name="min_duration" id="min_duration" value="<?= htmlspecialchars($service['min_duration_minutes'] ?? '') ?>" required><br>
 
         <label for="max_duration">Maximum Booking (min):</label>
-        <input type="number" name="max_duration" id="max_duration" required><br>
+        <input type="number" name="max_duration" id="max_duration" value="<?= htmlspecialchars($service['max_duration_minutes'] ?? '') ?>" required><br>
 
         <label for="mentioned_users">Mention Other Musicians (comma-separated usernames):</label>
-        <input type="text" name="mentioned_users" id="mentioned_users"><br>
+        <input type="text" name="mentioned_users" id="mentioned_users" value="<?= htmlspecialchars($service['musician_usernames'] ?? '') ?>"><br>
 
         <label for="media">Upload a Sample (Image/Video):</label>
         <input type="file" name="media" id="media" accept="image/*,video/*"><br>
 
-        <button type="submit">Publish Service</button>
+        <button type="submit"><?= $serviceId ? 'Update Service' : 'Publish Service' ?></button>
     </form>
 </body>
 </html>

@@ -12,7 +12,7 @@ if (!$serviceId) {
 // Fetch service info
 $stmt = $pdo->prepare("
     SELECT s.*, 
-           GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ')AS musician_names,
+           GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ') AS musician_names,
            GROUP_CONCAT(u.id) AS musician_ids
     FROM services s
     LEFT JOIN service_musicians sm ON s.id = sm.service_id
@@ -28,6 +28,18 @@ if (!$service) {
     exit();
 }
 
+// Check if the logged-in user is one of the authors
+$loggedInUserId = $_SESSION['user']['id'];
+$isAuthor = in_array($loggedInUserId, explode(',', $service['musician_ids']));
+
+// Handle delete request
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_service']) && $isAuthor) {
+    $stmt = $pdo->prepare("DELETE FROM services WHERE id = ?");
+    $stmt->execute([$serviceId]);
+    header("Location: homepage.php?success=service_deleted");
+    exit();
+}
+
 // Fetch reviews
 $stmt = $pdo->prepare("
     SELECT r.*, u.name, u.username, r.client_id
@@ -39,6 +51,7 @@ $stmt = $pdo->prepare("
 $stmt->execute([$serviceId]);
 $reviews = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -74,6 +87,18 @@ $reviews = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <button type="button">Home Page</button>
         </a>
     </div>  
+
+    <!-- Edit and Delete Buttons -->
+    <?php if ($isAuthor): ?>
+        <div>
+            <a href="list_service.php?id=<?= htmlspecialchars($serviceId) ?>">
+                <button type="button">Edit Service</button>
+            </a>
+        </div>
+        <form method="POST" action="">
+            <button type="submit" name="delete_service" style="color: red;">Delete Service</button>
+        </form>
+    <?php endif; ?>
 
     <h2>Reviews</h2>
     <?php if ($reviews): ?>
