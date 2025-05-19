@@ -20,18 +20,33 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 ?>
 
 <!DOCTYPE html>
-<h2>Register</h2>
-<form method="POST" action="register.php">
-    Name: <input type="text" name="name" required><br>
-    Username: <input type="text" name="username" required><br>
-    Email: <input type="email" name="email" required><br>
-    Password: <input type="password" name="password" required><br>
-    Role:
-    <select name="role">
-        <option value="client">Client</option>
-        <option value="musician">Musician</option>
-        <option value="admin">Admin</option>
-    </select><br>
-    <button type="submit">Register</button>
-</form>
-<p>Already registered? <a href="login.php">Login here</a></p>
+<html>
+<head>
+    <link rel="stylesheet" href="../styles/login_reg.css">
+    <title>Register</title>
+</head>
+<body>
+<div class="container">
+    <div class="left-panel">
+        <img src="../uploads/rock_on.png" alt="Rock On Image">
+    </div>
+    <div class="right-panel">
+        <h2>Get Groovy!</h2>
+        <form method="POST" action="register.php">
+            <input type="text" name="name" placeholder="Enter your Full Name" required>
+            <input type="text" name="username" placeholder="Enter your Username" required>
+            <input type="email" name="email" placeholder="Enter your Email" required>
+            <input type="password" name="password" placeholder="Enter your Password" required>
+            <select name="role" required>
+                <option value="">Select Role</option>
+                <option value="client">Client</option>
+                <option value="musician">Musician</option>
+                <option value="admin">Admin</option>
+            </select>
+            <button type="submit">Create Account</button>
+        </form>
+        <p>Already registered? <a href="login.php">Login here</a></p>
+    </div>
+</div>
+</body>
+</html>
