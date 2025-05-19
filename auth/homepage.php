@@ -11,9 +11,12 @@ $stmt = $pdo->query("
         s.description, 
         g.name AS genre, 
         s.price_per_hour, 
+        s.min_duration_minutes,
+        s.max_duration_minutes,
         s.media_path, 
         AVG(r.rating) AS avg_rating,
-        GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ') AS musician_names
+        COALESCE(GROUP_CONCAT( u.name || ' (' || u.username || ')', ', '), '—') AS musician_names,
+        GROUP_CONCAT( u.id) AS musician_ids
     FROM services s
     LEFT JOIN service_musicians sm ON s.id = sm.service_id
     LEFT JOIN users u ON sm.musician_id = u.id
@@ -41,7 +44,8 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])) {
             s.price_per_hour, 
             s.media_path, 
             AVG(r.rating) AS avg_rating,
-            GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ') AS musician_names
+            COALESCE(GROUP_CONCAT(DISTINCT u.name || ' (' || u.username || ')', ', '), '—') AS musician_names,
+            GROUP_CONCAT(DISTINCT u.id) AS musician_ids
         FROM services s
         LEFT JOIN service_musicians sm ON s.id = sm.service_id
         LEFT JOIN users u ON sm.musician_id = u.id
@@ -154,12 +158,28 @@ if (isset($_GET['username'])) {
         <ul>
             <?php foreach ($allServices as $service): ?>
                 <li>
-                    <h3><?= htmlspecialchars($service['title']) ?></h3>
-                    <p><strong>Musicians:</strong> <?= htmlspecialchars($service['musician_names']) ?></p>
+                    <h3>
+                      <a href="service.php?id=<?= htmlspecialchars($service['id']) ?>">
+                        <?= htmlspecialchars($service['title']) ?>
+                      </a>
+                    </h3>
+                    <?php
+                    $names = explode(', ', $service['musician_names']);
+                    $ids = explode(',', $service['musician_ids']);
+                    $musicians = [];
+                    for ($i = 0; $i < count($names); $i++) {
+                        if (isset($ids[$i]) && trim($names[$i]) !== '—') {
+                            $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . htmlspecialchars($names[$i]) . '</a>';
+                        }
+                    }
+                    ?>
+                    <p><strong>Musicians:</strong> <?= $musicians ? implode(', ', $musicians) : '—' ?></p>
                     <p><?= htmlspecialchars($service['description']) ?></p>
                     <p>Genre: <?= htmlspecialchars($service['genre']) ?></p>
                     <p>Price per Hour: €<?= htmlspecialchars($service['price_per_hour']) ?></p>
                     <p>Average Rating: <?= htmlspecialchars(number_format($service['avg_rating'], 1)) ?>/5</p>
+                    <p>Min Duration: <?= htmlspecialchars($service['min_duration_minutes']) ?> min</p>
+                    <p>Max Duration: <?= htmlspecialchars($service['max_duration_minutes']) ?> min</p>
                     <?php if (!empty($service['media_path'])): ?>
                         <img src="<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
                     <?php endif; ?>
@@ -177,12 +197,28 @@ if (isset($_GET['username'])) {
             <ul>
                 <?php foreach ($searchResults as $service): ?>
                     <li>
-                        <h3><?= htmlspecialchars($service['title']) ?></h3>
-                        <p><strong>Musicians:</strong> <?= htmlspecialchars($service['musician_names']) ?></p>
+                        <h3>
+                          <a href="service.php?id=<?= htmlspecialchars($service['id']) ?>">
+                            <?= htmlspecialchars($service['title']) ?>
+                          </a>
+                        </h3>
+                        <?php
+                        $names = explode(', ', $service['musician_names']);
+                        $ids = explode(',', $service['musician_ids']);
+                        $musicians = [];
+                        for ($i = 0; $i < count($names); $i++) {
+                            if (isset($ids[$i]) && trim($names[$i]) !== '—') {
+                                $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . htmlspecialchars($names[$i]) . '</a>';
+                            }
+                        }
+                        ?>
+                        <p><strong>Musicians:</strong> <?= $musicians ? implode(', ', $musicians) : '—' ?></p>
                         <p><?= htmlspecialchars($service['description']) ?></p>
                         <p>Genre: <?= htmlspecialchars($service['genre']) ?></p>
                         <p>Price per Hour: €<?= htmlspecialchars($service['price_per_hour']) ?></p>
                         <p>Average Rating: <?= htmlspecialchars(number_format($service['avg_rating'], 1)) ?>/5</p>
+                        <p>Min Duration: <?= htmlspecialchars($service['min_duration_minutes']) ?> min</p>
+                        <p>Max Duration: <?= htmlspecialchars($service['max_duration_minutes']) ?> min</p>
                         <?php if (!empty($service['media_path'])): ?>
                             <img src="<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
                         <?php endif; ?>
