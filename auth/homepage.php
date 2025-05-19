@@ -44,8 +44,8 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])) {
             s.price_per_hour, 
             s.media_path, 
             AVG(r.rating) AS avg_rating,
-            COALESCE(GROUP_CONCAT(DISTINCT u.name || ' (' || u.username || ')', ', '), '—') AS musician_names,
-            GROUP_CONCAT(DISTINCT u.id) AS musician_ids
+            COALESCE(GROUP_CONCAT(u.name || ' (' || u.username || ')', ', '), '—') AS musician_names,
+            GROUP_CONCAT(u.id) AS musician_ids
         FROM services s
         LEFT JOIN service_musicians sm ON s.id = sm.service_id
         LEFT JOIN users u ON sm.musician_id = u.id
