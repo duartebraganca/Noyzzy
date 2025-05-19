@@ -26,7 +26,7 @@ CREATE TABLE musician_profiles (
 );
 
 CREATE TABLE services (
-    id SERIAL PRIMARY KEY,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
     title VARCHAR(100),
     description TEXT,
     genre VARCHAR(50),
