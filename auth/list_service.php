@@ -9,19 +9,31 @@ if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'musician') {
 $pdo = new PDO('sqlite:../database/database.db');
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
+// Fetch genres from the database
+$stmt = $pdo->query("SELECT id, name FROM genres ORDER BY name ASC");
+$genres = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+// Fetch services from the database
+$stmt = $pdo->query("
+    SELECT s.*, g.name AS genre_name
+    FROM services s
+    JOIN genres g ON s.genre_id = g.id
+    ORDER BY s.created_at DESC
+");
+$services = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Handle form submission
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $title = trim($_POST['title'] ?? '');
     $description = trim($_POST['description'] ?? '');
-    $genre = trim($_POST['genre'] ?? '');
+    $genreId = intval($_POST['genre_id'] ?? 0);
     $pricePerHour = floatval($_POST['price_per_hour'] ?? 0);
     $minDuration = intval($_POST['min_duration'] ?? 0);
     $maxDuration = intval($_POST['max_duration'] ?? 0);
     $userId = $_SESSION['user']['id'];
     
     // Check required fields
-    if (!$title || !$description || !$genre || $pricePerHour <= 0 || $minDuration <= 0 || $maxDuration <= 0) {
+    if (!$title || !$description || !$genreId || $pricePerHour <= 0 || $minDuration <= 0 || $maxDuration <= 0) {
         echo "Please fill in all required fields with valid values.";
         exit();
     }
@@ -46,10 +58,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 
     $stmt = $pdo->prepare("
-        INSERT INTO services (title, description, genre, price_per_hour, min_duration_minutes, max_duration_minutes, created_at, user_id, media_path)
+        INSERT INTO services (title, description, genre_id, price_per_hour, min_duration_minutes, max_duration_minutes, created_at, user_id, media_path)
         VALUES (?, ?, ?, ?, ?, ?, datetime('now'), ?, ?)
     ");
-    $stmt->execute([$title, $description, $genre, $pricePerHour, $minDuration, $maxDuration, $userId, $mediaPath]);
+    $stmt->execute([$title, $description, $genreId, $pricePerHour, $minDuration, $maxDuration, $userId, $mediaPath]);
 
     header("Location: homepage.php?success=service_created");
     exit();
@@ -71,7 +83,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <textarea name="description" id="description" required></textarea><br>
 
         <label for="genre">Music Genre:</label>
-        <input type="text" name="genre" id="genre" required><br>
+        <select name="genre_id" id="genre" required>
+            <option value="">Select a Genre</option>
+            <?php foreach ($genres as $genre): ?>
+                <option value="<?= htmlspecialchars($genre['id']) ?>"><?= htmlspecialchars($genre['name']) ?></option>
+            <?php endforeach; ?>
+        </select><br>
 
         <label for="price_per_hour">Hourly Rate (€):</label>
         <input type="number" step="0.01" name="price_per_hour" id="price_per_hour" required><br>

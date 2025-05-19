@@ -4,11 +4,12 @@ $pdo = new PDO('sqlite:../database/database.db');
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
 $stmt = $pdo->query("
-    SELECT s.id, s.title, s.description, s.genre, s.price_per_hour, s.media_path, AVG(r.rating) AS avg_rating,
+    SELECT s.id, s.title, s.description, g.name AS genre, s.price_per_hour, s.media_path, AVG(r.rating) AS avg_rating,
            u.id AS author_id, u.name AS author_name, u.username AS author_username
     FROM services s
     LEFT JOIN reviews r ON s.id = r.service_id
     LEFT JOIN users u ON s.user_id = u.id
+    LEFT JOIN genres g ON s.genre_id = g.id
     GROUP BY s.id
     ORDER BY s.created_at DESC
 ");
@@ -23,15 +24,16 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])) {
     $minRating = is_numeric($_GET['min_rating']) ? (float)$_GET['min_rating'] : null;
 
     $query = "
-        SELECT s.id, s.title, s.description, s.genre, s.price_per_hour, s.media_path, AVG(r.rating) AS avg_rating
+        SELECT s.id, s.title, s.description, g.name AS genre, s.price_per_hour, s.media_path, AVG(r.rating) AS avg_rating
         FROM services s
         LEFT JOIN reviews r ON s.id = r.service_id
+        LEFT JOIN genres g ON s.genre_id = g.id
         WHERE 1=1
     ";
     $params = [];
 
     if (!empty($genre)) {
-        $query .= " AND s.genre = ?";
+        $query .= " AND g.name = ?";
         $params[] = $genre;
     }
     if (!is_null($maxPrice)) {
