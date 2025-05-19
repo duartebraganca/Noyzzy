@@ -105,7 +105,7 @@ if (isset($_GET['username'])) {
     <title>Client Homepage</title>
 </head>
 <body>
-    <h1>Welcome to Music Booker</h1>
+    <h1>Welcome to Noyzzy</h1>
 
     <!-- ✅ Show success message after publishing a service -->
     <?php if (isset($_GET['success']) && $_GET['success'] === 'service_created'): ?>
