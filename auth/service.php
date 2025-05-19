@@ -1,0 +1,88 @@
+<?php
+session_start();
+$pdo = new PDO('sqlite:../database/database.db');
+$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+$serviceId = $_GET['id'] ?? null;
+if (!$serviceId) {
+    echo "No service specified.";
+    exit();
+}
+
+// Fetch service info
+$stmt = $pdo->prepare("
+    SELECT s.*, 
+           GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ')AS musician_names,
+           GROUP_CONCAT(u.id) AS musician_ids
+    FROM services s
+    LEFT JOIN service_musicians sm ON s.id = sm.service_id
+    LEFT JOIN users u ON sm.musician_id = u.id
+    WHERE s.id = ?
+    GROUP BY s.id
+");
+$stmt->execute([$serviceId]);
+$service = $stmt->fetch(PDO::FETCH_ASSOC);
+
+if (!$service) {
+    echo "Service not found.";
+    exit();
+}
+
+// Fetch reviews
+$stmt = $pdo->prepare("
+    SELECT r.*, u.name, u.username
+    FROM reviews r
+    LEFT JOIN users u ON r.client_id = u.id
+    WHERE r.service_id = ?
+    ORDER BY r.created_at DESC
+");
+$stmt->execute([$serviceId]);
+$reviews = $stmt->fetchAll(PDO::FETCH_ASSOC);
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title><?= htmlspecialchars($service['title']) ?> - Service Details</title>
+</head>
+<body>
+    <h1><?= htmlspecialchars($service['title']) ?></h1>
+    <p><strong>Description:</strong> <?= htmlspecialchars($service['description']) ?></p>
+    <p><strong>Genre:</strong> <?= htmlspecialchars($service['genre']) ?></p>
+    <p><strong>Price per Hour:</strong> €<?= htmlspecialchars($service['price_per_hour']) ?></p>
+    <p><strong>Min Duration:</strong> <?= htmlspecialchars($service['min_duration_minutes']) ?> min</p>
+    <p><strong>Max Duration:</strong> <?= htmlspecialchars($service['max_duration_minutes']) ?> min</p>
+    <p><strong>Available:</strong> <?= $service['available'] ? 'Yes' : 'No' ?></p>
+    <p><strong>Created At:</strong> <?= htmlspecialchars($service['created_at']) ?></p>
+    <?php if (!empty($service['media_path'])): ?>
+        <img src="<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
+    <?php endif; ?>
+    <?php
+    $names = explode(', ', $service['musician_names']);
+    $ids = explode(',', $service['musician_ids']);
+    $musicians = [];
+    for ($i = 0; $i < count($names); $i++) {
+        if (isset($ids[$i]) && trim($names[$i]) !== '—') {
+            $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . htmlspecialchars($names[$i]) . '</a>';
+        }
+    }
+    ?>
+    <p><strong>Musicians:</strong> <?= $musicians ? implode(', ', $musicians) : '—' ?></p>
+
+    <h2>Reviews</h2>
+    <?php if ($reviews): ?>
+        <ul>
+            <?php foreach ($reviews as $review): ?>
+                <li>
+                    <strong><?= htmlspecialchars($review['name'] ?? 'Unknown') ?> (<?= htmlspecialchars($review['username'] ?? '') ?>):</strong>
+                    <span>Rating: <?= htmlspecialchars($review['rating']) ?>/5</span><br>
+                    <span><?= htmlspecialchars($review['comment']) ?></span><br>
+                    <small><?= htmlspecialchars($review['created_at']) ?></small>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php else: ?>
+        <p>No reviews yet.</p>
+    <?php endif; ?>
+</body>
+</html>

@@ -150,7 +150,11 @@ if (isset($_GET['username'])) {
         <ul>
             <?php foreach ($allServices as $service): ?>
                 <li>
-                    <h3><?= htmlspecialchars($service['title']) ?></h3>
+                    <h3>
+                      <a href="service.php?id=<?= htmlspecialchars($service['id']) ?>">
+                        <?= htmlspecialchars($service['title']) ?>
+                      </a>
+                    </h3>
                     <?php
                     $names = explode(', ', $service['musician_names']);
                     $ids = explode(',', $service['musician_ids']);
@@ -185,7 +189,11 @@ if (isset($_GET['username'])) {
             <ul>
                 <?php foreach ($searchResults as $service): ?>
                     <li>
-                        <h3><?= htmlspecialchars($service['title']) ?></h3>
+                        <h3>
+                          <a href="service.php?id=<?= htmlspecialchars($service['id']) ?>">
+                            <?= htmlspecialchars($service['title']) ?>
+                          </a>
+                        </h3>
                         <?php
                         $names = explode(', ', $service['musician_names']);
                         $ids = explode(',', $service['musician_ids']);
