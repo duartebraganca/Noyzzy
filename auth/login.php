@@ -29,13 +29,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <!DOCTYPE html>
 <html>
 <head>
-    <link rel="stylesheet" href="../styles/login.css">
+    <link rel="stylesheet" href="../styles/login_reg.css">
     <title>Login</title>
 </head>
 <body>
 <div class="container">
     <div class="left-panel">
-        <img src="../uploads/login_pic.png" alt="Balloon Image">
+        <img src="../uploads/rock_on.png" alt="Rock On Image">
     </div>
     <div class="right-panel">
         <h2>Welcome Back!</h2>
