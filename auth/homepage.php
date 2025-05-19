@@ -34,7 +34,12 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])) {
 
     $query = "
         SELECT 
-            s.id, s.title, s.description, s.genre, s.price_per_hour, s.media_path,
+            s.id, 
+            s.title, 
+            s.description, 
+            g.name AS genre, 
+            s.price_per_hour, 
+            s.media_path, 
             AVG(r.rating) AS avg_rating,
             GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ') AS musician_names
         FROM services s
