@@ -178,8 +178,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <label for="max_duration">Maximum Booking (min):</label>
         <input type="number" name="max_duration" id="max_duration" value="<?= htmlspecialchars($service['max_duration_minutes'] ?? '') ?>" required><br>
 
-        <label for="mentioned_users">Mention Other Musicians (comma-separated usernames):</label>
-        <input type="text" name="mentioned_users" id="mentioned_users" value="<?= htmlspecialchars($service['musician_usernames'] ?? '') ?>"><br>
+        <label for="musician_search">Add Other Musicians:</label>
+        <input type="text" id="musician_search" placeholder="Search username...">
+        <button type="button" id="add_musician_btn">Add</button>
+        <ul id="musician_list"></ul>
+        <input type="hidden" name="mentioned_users" id="mentioned_users" value="<?= htmlspecialchars($service['musician_usernames'] ?? '') ?>"><br>
 
         <label for="media">Upload a Sample (Image/Video):</label>
         <input type="file" name="media" id="media" accept="image/*,video/*"><br>
@@ -191,5 +194,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <button type="button">Home Page</button>
         </a>
     </div>   
+    <script>
+        // Pass initial mentioned usernames from PHP to JS
+        window.initialMentionedUsernames = <?= json_encode(array_filter(explode(',', $service['musician_usernames'] ?? ''))) ?>;
+    </script>
+    <script src="musician_search.js"></script>
 </body>
 </html>
