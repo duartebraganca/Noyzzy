@@ -186,5 +186,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         <button type="submit"><?= $serviceId ? 'Update Service' : 'Publish Service' ?></button>
     </form>
+    <div>
+        <a href="homepage.php">
+            <button type="button">Home Page</button>
+        </a>
+    </div>   
 </body>
 </html>
