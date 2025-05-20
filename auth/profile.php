@@ -8,6 +8,18 @@ if (!isset($_SESSION['user'])) {
 $pdo = new PDO('sqlite:../database/database.db');
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
+$userId = null;
+if (isset($_GET['id'])) {
+    $userId = $_GET['id'];
+} elseif (isset($_GET['username'])) {
+    $stmt = $pdo->prepare("SELECT id FROM users WHERE username = ?");
+    $stmt->execute([$_GET['username']]);
+    $userId = $stmt->fetchColumn();
+}
+if (!$userId) {
+    // handle error
+}
+
 $userId = $_GET['id'] ?? $_SESSION['user']['id']; 
 
     // Promote to Admin 

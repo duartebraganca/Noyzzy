@@ -139,11 +139,11 @@ if (isset($_GET['username'])) {
 
     <!-- Search User -->
     <h2>Search for a User</h2>
-    <form method="GET" action="homepage.php">
-        <label for="username">Username:</label>
-        <input type="text" id="username" name="username" placeholder="Enter username" required>
-        <button type="submit">Search</button>
-    </form>
+    <div style="position:relative;">
+        <input type="text" id="username_search" placeholder="Enter username" autocomplete="off" required>
+        <div id="username_suggestions" style="border:1px solid #ccc; display:none; position:absolute; background:white; z-index:10;"></div>
+        <button type="button" id="go_to_profile">Search</button>
+    </div>
 
     <!-- List Service Button -->
     <?php if ($_SESSION['user']['role'] === 'musician'): ?>
@@ -231,5 +231,6 @@ if (isset($_GET['username'])) {
             <p>No services match your search criteria.</p>
         <?php endif; ?>
     <?php endif; ?>
+    <script src="username_search.js"></script>
 </body>
 </html>
