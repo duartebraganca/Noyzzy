@@ -1,7 +1,11 @@
-document.addEventListener('DOMContentLoaded', function () {
-    const input = document.getElementById('username_search');
-    const suggestions = document.getElementById('username_suggestions');
-    const goBtn = document.getElementById('go_to_profile');
+function setupUsernameSearch(inputId, suggestionsId, buttonId, options = {}) {
+    const input = document.getElementById(inputId);
+    const suggestions = document.getElementById(suggestionsId);
+    const goBtn = buttonId ? document.getElementById(buttonId) : null;
+    const role = options.role || null;
+    const onSelect = options.onSelect || function(username) {};
+
+    if (!input || !suggestions) return;
 
     input.addEventListener('input', function () {
         const query = input.value.trim();
@@ -10,7 +14,9 @@ document.addEventListener('DOMContentLoaded', function () {
             suggestions.innerHTML = '';
             return;
         }
-        fetch('search_usernames.php?q=' + encodeURIComponent(query))
+        let url = 'search_usernames.php?q=' + encodeURIComponent(query);
+        if (role) url += '&role=' + encodeURIComponent(role);
+        fetch(url)
             .then(res => res.json())
             .then(data => {
                 suggestions.innerHTML = '';
@@ -25,6 +31,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     div.onclick = () => {
                         input.value = username;
                         suggestions.style.display = 'none';
+                        onSelect(username);
                     };
                     suggestions.appendChild(div);
                 });
@@ -38,25 +45,30 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    goBtn.onclick = function () {
-        const username = input.value.trim();
-        if (!username) return;
-        fetch('search_usernames.php?q=' + encodeURIComponent(username))
-            .then(res => res.json())
-            .then(data => {
-                if (data.includes(username)) {
-                    window.location.href = 'profile.php?username=' + encodeURIComponent(username);
-                } else {
-                    alert('User not found.');
-                }
-            });
-    };
+    if (goBtn) {
+        goBtn.onclick = function () {
+            const username = input.value.trim();
+            if (!username) return;
+            let url = 'search_usernames.php?q=' + encodeURIComponent(username);
+            if (role) url += '&role=' + encodeURIComponent(role);
+            fetch(url)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.includes(username)) {
+                        window.location.href = 'profile.php?username=' + encodeURIComponent(username);
+                    } else {
+                        alert('User not found.');
+                    }
+                });
+        };
 
-    // press enter to trigger the search
-    input.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            goBtn.click();
-        }
-    });
-});
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                goBtn.click();
+            }
+        });
+    }
+}
+
+

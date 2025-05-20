@@ -232,5 +232,8 @@ if (isset($_GET['username'])) {
         <?php endif; ?>
     <?php endif; ?>
     <script src="username_search.js"></script>
+    <script>
+        setupUsernameSearch('username_search', 'username_suggestions', 'go_to_profile');
+    </script>
 </body>
 </html>

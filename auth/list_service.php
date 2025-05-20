@@ -180,6 +180,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         <label for="musician_search">Add Other Musicians:</label>
         <input type="text" id="musician_search" placeholder="Search username...">
+        <div id="musician_suggestions" style="border:1px solid #ccc; display:none; position:absolute; background:white; z-index:10;"></div>
         <button type="button" id="add_musician_btn">Add</button>
         <ul id="musician_list"></ul>
         <input type="hidden" name="mentioned_users" id="mentioned_users" value="<?= htmlspecialchars($service['musician_usernames'] ?? '') ?>"><br>
@@ -198,6 +199,75 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         // Pass initial mentioned usernames from PHP to JS
         window.initialMentionedUsernames = <?= json_encode(array_filter(explode(',', $service['musician_usernames'] ?? ''))) ?>;
     </script>
+    <script src="username_search.js"></script>
     <script src="musician_search.js"></script>
+    <script>
+        window.mentionedUsernames = Array.isArray(window.initialMentionedUsernames) ? window.initialMentionedUsernames : [];
+
+        function renderList() {
+            const musicianList = document.getElementById('musician_list');
+            musicianList.innerHTML = '';
+            window.mentionedUsernames.forEach(username => {
+                const li = document.createElement('li');
+                li.textContent = username + ' ';
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.textContent = 'Remove';
+                removeBtn.onclick = () => {
+                    window.mentionedUsernames = window.mentionedUsernames.filter(u => u !== username);
+                    updateHiddenInput();
+                    renderList();
+                };
+                li.appendChild(removeBtn);
+                musicianList.appendChild(li);
+            });
+        }
+
+        function updateHiddenInput() {
+            document.getElementById('mentioned_users').value = window.mentionedUsernames.join(',');
+        }
+
+        // Initial render
+        renderList();
+    </script>
+    <script>
+        setupUsernameSearch(
+            'musician_search',
+            'musician_suggestions',
+            null,
+            {
+                role: 'musician',
+                onSelect: function(username) {
+                    // Add username to your mentionedUsernames array and update the list as before
+                    if (!window.mentionedUsernames) window.mentionedUsernames = [];
+                    if (!window.mentionedUsernames.includes(username)) {
+                        window.mentionedUsernames.push(username);
+                        // updateHiddenInput and renderList logic here
+                        if (typeof updateHiddenInput === 'function') updateHiddenInput();
+                        if (typeof renderList === 'function') renderList();
+                    }
+                    document.getElementById('musician_search').value = '';
+                }
+            }
+        );
+        document.getElementById('add_musician_btn').onclick = function () {
+            const username = document.getElementById('musician_search').value.trim();
+            if (!username || (window.mentionedUsernames && window.mentionedUsernames.includes(username))) return;
+            // Check if username is a valid musician
+            fetch('search_usernames.php?q=' + encodeURIComponent(username) + '&role=musician')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.includes(username)) {
+                        if (!window.mentionedUsernames) window.mentionedUsernames = [];
+                        window.mentionedUsernames.push(username);
+                        if (typeof updateHiddenInput === 'function') updateHiddenInput();
+                        if (typeof renderList === 'function') renderList();
+                        document.getElementById('musician_search').value = '';
+                    } else {
+                        alert('No musician found with that username.');
+                    }
+                });
+        };
+    </script>
 </body>
 </html>
