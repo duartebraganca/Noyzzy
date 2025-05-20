@@ -52,7 +52,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
     };
 
-    // Allow pressing Enter to trigger the search
+    // press enter to trigger the search
     input.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') {
             e.preventDefault();
