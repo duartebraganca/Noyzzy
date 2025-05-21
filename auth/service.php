@@ -12,7 +12,7 @@ if (!$serviceId) {
 // Fetch service info
 $stmt = $pdo->prepare("
     SELECT s.*, 
-           GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ') AS musician_names,
+           COALESCE(GROUP_CONCAT(u.name || ' (' || u.username || ')', ', '), '—') AS musician_names,
            GROUP_CONCAT(u.id) AS musician_ids
     FROM services s
     LEFT JOIN service_musicians sm ON s.id = sm.service_id
@@ -50,17 +50,20 @@ if (
     $comment = trim($_POST['comment']);
     $clientId = $_SESSION['user']['id'];
 
-    // Prevent duplicate review by the same client for the same service (optional)
+    // Check if review exists
     $stmt = $pdo->prepare("SELECT COUNT(*) FROM reviews WHERE service_id = ? AND client_id = ?");
     $stmt->execute([$serviceId, $clientId]);
     if ($stmt->fetchColumn() == 0) {
+        // Insert new review
         $stmt = $pdo->prepare("INSERT INTO reviews (service_id, client_id, rating, comment) VALUES (?, ?, ?, ?)");
         $stmt->execute([$serviceId, $clientId, $rating, $comment]);
-        header("Location: service.php?id=" . urlencode($serviceId)); // Prevent resubmission
-        exit();
     } else {
-        $reviewError = "You have already reviewed this service.";
+        // Update existing review
+        $stmt = $pdo->prepare("UPDATE reviews SET rating = ?, comment = ?, created_at = CURRENT_TIMESTAMP WHERE service_id = ? AND client_id = ?");
+        $stmt->execute([$rating, $comment, $serviceId, $clientId]);
     }
+    header("Location: service.php?id=" . urlencode($serviceId));
+    exit();
 }
 
 // Fetch reviews
@@ -73,6 +76,15 @@ $stmt = $pdo->prepare("
 ");
 $stmt->execute([$serviceId]);
 $reviews = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+// Fetch the current user's review for this service (if logged in)
+$userReview = null;
+if (isset($_SESSION['user'])) {
+    $clientId = $_SESSION['user']['id'];
+    $stmt = $pdo->prepare("SELECT * FROM reviews WHERE service_id = ? AND client_id = ?");
+    $stmt->execute([$serviceId, $clientId]);
+    $userReview = $stmt->fetch(PDO::FETCH_ASSOC);
+}
 ?>
 
 <!DOCTYPE html>
@@ -145,16 +157,17 @@ $reviews = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     <!-- Review Form -->
     <?php if (isset($_SESSION['user'])): ?>
-        <h2>Write a Review</h2>
+        <h2><?= $userReview ? 'Edit Your Review' : 'Write a Review' ?></h2>
         <?php if (!empty($reviewError)): ?>
             <p style="color:red;"><?= htmlspecialchars($reviewError) ?></p>
         <?php endif; ?>
         <form method="POST" action="">
             <label for="rating">Rating (1-5):</label>
-            <input type="number" name="rating" id="rating" min="1" max="5" required><br>
+            <input type="number" name="rating" id="rating" min="1" max="5"
+                   value="<?= htmlspecialchars($userReview['rating'] ?? '') ?>" required><br>
             <label for="comment">Comment:</label><br>
-            <textarea name="comment" id="comment" rows="3" cols="40" required></textarea><br>
-            <button type="submit" name="submit_review">Submit Review</button>
+            <textarea name="comment" id="comment" rows="3" cols="40" required><?= htmlspecialchars($userReview['comment'] ?? '') ?></textarea><br>
+            <button type="submit" name="submit_review"><?= $userReview ? 'Update Review' : 'Submit Review' ?></button>
         </form>
     <?php endif; ?>
 </body>
