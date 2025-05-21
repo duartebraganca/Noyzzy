@@ -171,7 +171,13 @@ if (isset($_GET['username'])) {
                     $musicians = [];
                     for ($i = 0; $i < count($names); $i++) {
                         if (isset($ids[$i]) && trim($names[$i]) !== '—') {
-                            $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . htmlspecialchars($names[$i]) . '</a>';
+                            // Only show chat button if the musician is NOT the logged-in user
+                            if ($_SESSION['user']['id'] != $ids[$i]) {
+                                $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . htmlspecialchars($names[$i]) . '</a>'
+                                    . ' <a href="chat.php?user_id=' . htmlspecialchars($ids[$i]) . '&service_id=' . htmlspecialchars($service['id']) . '"><button type="button">Chat</button></a>';
+                            } else {
+                                $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . htmlspecialchars($names[$i]) . '</a>';
+                            }
                         }
                     }
                     ?>
@@ -185,6 +191,12 @@ if (isset($_GET['username'])) {
                     <?php if (!empty($service['media_path'])): ?>
                         <img src="<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
                     <?php endif; ?>
+                    <?php
+                    $isAuthor = in_array($_SESSION['user']['id'], $ids);
+                    if ($isAuthor) {
+                        echo '<a href="service_chat_inbox.php?service_id=' . htmlspecialchars($service['id']) . '"><button type="button">View Service Chats</button></a>';
+                    }
+                    ?>
                 </li>
             <?php endforeach; ?>
         </ul>
@@ -210,7 +222,13 @@ if (isset($_GET['username'])) {
                         $musicians = [];
                         for ($i = 0; $i < count($names); $i++) {
                             if (isset($ids[$i]) && trim($names[$i]) !== '—') {
-                                $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . htmlspecialchars($names[$i]) . '</a>';
+                                // Only show chat button if the musician is NOT the logged-in user
+                                if ($_SESSION['user']['id'] != $ids[$i]) {
+                                    $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . htmlspecialchars($names[$i]) . '</a>'
+                                        . ' <a href="chat.php?user_id=' . htmlspecialchars($ids[$i]) . '&service_id=' . htmlspecialchars($service['id']) . '"><button type="button">Chat</button></a>';
+                                } else {
+                                    $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . htmlspecialchars($names[$i]) . '</a>';
+                                }
                             }
                         }
                         ?>
@@ -224,6 +242,12 @@ if (isset($_GET['username'])) {
                         <?php if (!empty($service['media_path'])): ?>
                             <img src="<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
                         <?php endif; ?>
+                        <?php
+                        $isAuthor = in_array($_SESSION['user']['id'], $ids);
+                        if ($isAuthor) {
+                            echo '<a href="service_chat_inbox.php?service_id=' . htmlspecialchars($service['id']) . '"><button type="button">View Service Chats</button></a>';
+                        }
+                        ?>
                     </li>
                 <?php endforeach; ?>
             </ul>
