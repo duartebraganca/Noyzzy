@@ -188,7 +188,14 @@ if (isset($_GET['username'])) {
                     <p><?= htmlspecialchars($service['description']) ?></p>
                     <p>Genre: <?= htmlspecialchars($service['genre']) ?></p>
                     <p>Price per Hour: €<?= htmlspecialchars($service['price_per_hour']) ?></p>
-                    <p>Average Rating: <?= htmlspecialchars(number_format($service['avg_rating'], 1)) ?>/5</p>
+                    <p>
+                        Average Rating: 
+                        <?php if ($service['avg_rating'] === null): ?>
+                            No Reviews
+                        <?php else: ?>
+                            <?= htmlspecialchars(number_format($service['avg_rating'], 1)) ?>/5
+                        <?php endif; ?>
+                    </p>
                     <p>Min Duration: <?= htmlspecialchars($service['min_duration_minutes']) ?> min</p>
                     <p>Max Duration: <?= htmlspecialchars($service['max_duration_minutes']) ?> min</p>
                     <?php if (!empty($service['media_path'])): ?>
@@ -227,7 +234,14 @@ if (isset($_GET['username'])) {
                         <p><?= htmlspecialchars($service['description']) ?></p>
                         <p>Genre: <?= htmlspecialchars($service['genre']) ?></p>
                         <p>Price per Hour: €<?= htmlspecialchars($service['price_per_hour']) ?></p>
-                        <p>Average Rating: <?= htmlspecialchars(number_format($service['avg_rating'], 1)) ?>/5</p>
+                        <p>
+                            Average Rating: 
+                            <?php if ($service['avg_rating'] === null): ?>
+                                No Reviews
+                            <?php else: ?>
+                                <?= htmlspecialchars(number_format($service['avg_rating'], 1)) ?>/5
+                            <?php endif; ?>
+                        </p>
                         <p>Min Duration: <?= htmlspecialchars($service['min_duration_minutes']) ?> min</p>
                         <p>Max Duration: <?= htmlspecialchars($service['max_duration_minutes']) ?> min</p>
                         <?php if (!empty($service['media_path'])): ?>
