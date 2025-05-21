@@ -40,6 +40,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_service']) && 
     exit();
 }
 
+// Handle review submission
+if (
+    $_SERVER['REQUEST_METHOD'] === 'POST' &&
+    isset($_POST['submit_review']) &&
+    isset($_SESSION['user']) &&
+    $_SESSION['user']['role'] === 'client'
+) {
+    $rating = max(1, min(5, (int)$_POST['rating']));
+    $comment = trim($_POST['comment']);
+    $clientId = $_SESSION['user']['id'];
+
+    // Prevent duplicate review by the same client for the same service (optional)
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM reviews WHERE service_id = ? AND client_id = ?");
+    $stmt->execute([$serviceId, $clientId]);
+    if ($stmt->fetchColumn() == 0) {
+        $stmt = $pdo->prepare("INSERT INTO reviews (service_id, client_id, rating, comment) VALUES (?, ?, ?, ?)");
+        $stmt->execute([$serviceId, $clientId, $rating, $comment]);
+        header("Location: service.php?id=" . urlencode($serviceId)); // Prevent resubmission
+        exit();
+    } else {
+        $reviewError = "You have already reviewed this service.";
+    }
+}
+
 // Fetch reviews
 $stmt = $pdo->prepare("
     SELECT r.*, u.name, u.username, r.client_id
@@ -118,6 +142,21 @@ $reviews = $stmt->fetchAll(PDO::FETCH_ASSOC);
         </ul>
     <?php else: ?>
         <p>No reviews yet.</p>
+    <?php endif; ?>
+
+    <!-- Review Form -->
+    <?php if (isset($_SESSION['user'])): ?>
+        <h2>Write a Review</h2>
+        <?php if (!empty($reviewError)): ?>
+            <p style="color:red;"><?= htmlspecialchars($reviewError) ?></p>
+        <?php endif; ?>
+        <form method="POST" action="">
+            <label for="rating">Rating (1-5):</label>
+            <input type="number" name="rating" id="rating" min="1" max="5" required><br>
+            <label for="comment">Comment:</label><br>
+            <textarea name="comment" id="comment" rows="3" cols="40" required></textarea><br>
+            <button type="submit" name="submit_review">Submit Review</button>
+        </form>
     <?php endif; ?>
 </body>
 </html>
