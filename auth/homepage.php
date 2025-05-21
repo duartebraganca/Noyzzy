@@ -197,6 +197,10 @@ if (isset($_GET['username'])) {
                         echo '<a href="service_chat_inbox.php?service_id=' . htmlspecialchars($service['id']) . '"><button type="button">View Service Chats</button></a>';
                     }
                     ?>
+                    <a href="payment_page.php?service_id=<?= htmlspecialchars($service['id']) ?>">
+                        <button type="button">Simulate Payment</button>
+                    </a>
+                    <span class="payment-status" id="payment-status-<?= htmlspecialchars($service['id']) ?>"></span>
                 </li>
             <?php endforeach; ?>
         </ul>
@@ -256,6 +260,7 @@ if (isset($_GET['username'])) {
         <?php endif; ?>
     <?php endif; ?>
     <script src="username_search.js"></script>
+    <script src="payment.js"></script>
 </body>
 </html>
 
