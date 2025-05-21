@@ -40,16 +40,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     goBtn.onclick = function () {
         const username = input.value.trim();
-        if (!username) return;
-        fetch('search_usernames.php?q=' + encodeURIComponent(username))
-            .then(res => res.json())
-            .then(data => {
-                if (data.includes(username)) {
-                    window.location.href = 'profile.php?username=' + encodeURIComponent(username);
-                } else {
-                    alert('User not found.');
-                }
-            });
+        if (username) {
+            window.location.href = "?username=" + encodeURIComponent(username);
+        }
     };
 
     // press enter to trigger the search
