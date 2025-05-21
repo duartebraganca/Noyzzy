@@ -44,8 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_service']) && 
 if (
     $_SERVER['REQUEST_METHOD'] === 'POST' &&
     isset($_POST['submit_review']) &&
-    isset($_SESSION['user']) &&
-    $_SESSION['user']['role'] === 'client'
+    isset($_SESSION['user'])
 ) {
     $rating = max(1, min(5, (int)$_POST['rating']));
     $comment = trim($_POST['comment']);
