@@ -128,75 +128,63 @@ if (isset($_GET['username'])) {
             <div class="hero-left">
                 <h1>Spin your sound,<br>book your vibe.</h1>
                 <h3>Noyzyy connects you with talented performers at a moment's notice</h3>
+                <div class="search-section">
+                  <form id="header-search-people" class="form-area" method="GET" action="" novalidate autocomplete="off">
+                    <div class="row">
+                      <div class="col-md-10">
+                        <div class="styled-input wide multi">
+                          <!-- Genre -->
+                          <div class="first-name">
+                            <input type="text" name="genre" id="genre" placeholder=" " />
+                            <label>Genre</label>
+                            <svg class="icon--check"><use href="#check-icon"></use></svg>
+                            <svg class="icon--error"><use href="#error-icon"></use></svg>
+                          </div>
+
+                          <!-- Max Price -->
+                          <div class="last-name">
+                            <input type="number" name="max_price" id="max_price" step="0.01" placeholder=" " />
+                            <label>Max Price (€)</label>
+                            <svg class="icon--check"><use href="#check-icon"></use></svg>
+                            <svg class="icon--error"><use href="#error-icon"></use></svg>
+                          </div>
+
+                          <!-- Min Duration -->
+                          <div class="city">
+                            <input type="number" name="min_duration" id="min_duration" placeholder=" " />
+                            <label>Min Duration</label>
+                            <svg class="icon--check"><use href="#check-icon"></use></svg>
+                            <svg class="icon--error"><use href="#error-icon"></use></svg>
+                          </div>
+
+                          <!-- Min Rating -->
+                          <div class="state">
+                            <select name="min_rating" id="min_rating">
+                              <option value="">Any Rating</option>
+                              <option value="1">1+</option>
+                              <option value="2">2+</option>
+                              <option value="3">3+</option>
+                              <option value="4">4+</option>
+                              <option value="5">5</option>
+                            </select>
+                            <label>Min Rating</label>
+                            <svg class="chevron-down"><use href="#chevron-icon"></use></svg>
+                          </div>
+                        </div>
+            </div>
+          <div class="col-md-2 no-pad-left-10">
+            <button type="submit" name="search" class="primary-btn serach-btn">SEARCH</button>
+          </div>
+        </div>
+      </form>
+    </div>
             </div>
             <div class="hero-right">
                 <img src="../uploads/band.png" alt="Rock On" style="max-width:600px; max-height:600px;">
             </div>
         </div>
 
-        <section>
-                    <form method="GET" action="">
-                        <h2>Search Services</h2>
-                        <label for="genre">Genre:</label>
-                        <input type="text" id="genre" name="genre" placeholder="e.g., Pop"><br>
-                        <label for="max_price">Max Price (€):</label>
-                        <input type="number" id="max_price" name="max_price" step="0.01"><br>
-                        <label for="min_duration">Min Duration (minutes):</label>
-                        <input type="number" id="min_duration" name="min_duration"><br>
-                        <label for="min_rating">Min Rating (1-5):</label>
-                        <input type="number" id="min_rating" name="min_rating" min="1" max="5"><br>
-                        <button type="submit" name="search">Search</button>
-                    </form>
-
-                    <form id="header-search-people" class="form-area" novalidate autocomplete="off">
-                        <div class="row">
-                            <div class="col-md-10">
-                                <div class="styled-input wide multi">
-                                    <!-- First Name -->
-                                    <div class="first-name">
-                                      <input type="text" name="fn" id="fn" required />
-                                      <label>Genre</label>
-                                      <svg class="icon--check"><use href="#check-icon"></use></svg>
-                                      <svg class="icon--error"><use href="#error-icon"></use></svg>
-                                    </div>
-
-                                    <!-- Last Name -->
-                                    <div class="last-name">
-                                      <input type="text" name="ln" id="ln" required />
-                                      <label>Max Price (€)</label>
-                                      <svg class="icon--check"><use href="#check-icon"></use></svg>
-                                      <svg class="icon--error"><use href="#error-icon"></use></svg>
-                                    </div>
-
-                                    <!-- City -->
-                                    <div class="city">
-                                      <input type="text" name="city" id="city" />
-                                      <label>Minimal Duration</label>
-                                      <svg class="icon--check"><use href="#check-icon"></use></svg>
-                                      <svg class="icon--error"><use href="#error-icon"></use></svg>
-                                    </div>
-
-                                    <!-- State -->
-                                    <div class="state">
-                                      <select name="state">
-                                        <option value="one">1</option>
-                                        <option value="two">2</option>
-                                        <option value="three">3</option>
-                                        <option value="quatro">4</option>
-                                        <option value="cinco">5</option>
-                                    </select>
-                                    <label>Minimal Rating</label>
-                                    <svg class="chevron-down"><use href="#chevron-icon"></use></svg>
-                                </div>
-                            </div>
-                        </div>
-    
-                        <div class="col-md-2 no-pad-left-10">
-                            <button type="submit" class="primary-btn serach-btn">SEARCH</button>
-                        </div>
-                    </div>
-                </form>
-        </section>
+        <!-- Add this to your HTML where you want the search form -->
 
         <!-- Success message -->
         <?php if (isset($_GET['success']) && $_GET['success'] === 'service_created'): ?>
