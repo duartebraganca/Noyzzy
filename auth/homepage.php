@@ -125,58 +125,60 @@ if (isset($_GET['username'])) {
 
     <div class="main-wrapper">
         <div class="hero-section">
-            <div class="hero-left">
-                <h1>Spin your sound,<br>book your vibe.</h1>
-                <h3>Noyzyy connects you with talented performers at a moment's notice</h3>
-                <div class="search-section">
-                  <form id="header-search-people" class="form-area" method="GET" action="" novalidate autocomplete="off">
-                    <div class="row">
-                      <div class="col-md-10">
-                        <div class="styled-input wide multi">
-                          <!-- Genre -->
-                          <div class="first-name">
-                            <input type="text" name="genre" id="genre" placeholder=" " />
-                            <label>Genre</label>
-                            <svg class="icon--check"><use href="#check-icon"></use></svg>
-                            <svg class="icon--error"><use href="#error-icon"></use></svg>
-                          </div>
+            <div class="hero-left-content">
+                <div class="hero-left">
+                    <h1>Spin your sound,<br>book your vibe.</h1>
+                    <h3>Noyzyy connects you with talented performers at a moment's notice</h3>
+                    <section class="search-section">
+                      <form id="header-search-people" class="form-area" method="GET" action="" novalidate autocomplete="off">
+                        <div class="row">
+                          <div class="col-md-10">
+                            <div class="styled-input wide multi">
+                              <!-- Genre -->
+                              <div class="first-name">
+                                <input type="text" name="genre" id="genre" placeholder=" " />
+                                <label>Genre</label>
+                                <svg class="icon--check"><use href="#check-icon"></use></svg>
+                                <svg class="icon--error"><use href="#error-icon"></use></svg>
+                              </div>
 
-                          <!-- Max Price -->
-                          <div class="last-name">
-                            <input type="number" name="max_price" id="max_price" step="0.01" placeholder=" " />
-                            <label>Max Price (€)</label>
-                            <svg class="icon--check"><use href="#check-icon"></use></svg>
-                            <svg class="icon--error"><use href="#error-icon"></use></svg>
-                          </div>
+                              <!-- Max Price -->
+                              <div class="last-name">
+                                <input type="number" name="max_price" id="max_price" step="0.01" placeholder=" " />
+                                <label>Max Price (€)</label>
+                                <svg class="icon--check"><use href="#check-icon"></use></svg>
+                                <svg class="icon--error"><use href="#error-icon"></use></svg>
+                              </div>
 
-                          <!-- Min Duration -->
-                          <div class="city">
-                            <input type="number" name="min_duration" id="min_duration" placeholder=" " />
-                            <label>Min Duration</label>
-                            <svg class="icon--check"><use href="#check-icon"></use></svg>
-                            <svg class="icon--error"><use href="#error-icon"></use></svg>
-                          </div>
+                              <!-- Min Duration -->
+                              <div class="city">
+                                <input type="number" name="min_duration" id="min_duration" placeholder=" " />
+                                <label>Min Duration</label>
+                                <svg class="icon--check"><use href="#check-icon"></use></svg>
+                                <svg class="icon--error"><use href="#error-icon"></use></svg>
+                              </div>
 
-                          <!-- Min Rating -->
-                          <div class="state">
-                            <select name="min_rating" id="min_rating">
-                              <option value="">Any Rating</option>
-                              <option value="1">1+</option>
-                              <option value="2">2+</option>
-                              <option value="3">3+</option>
-                              <option value="4">4+</option>
-                              <option value="5">5</option>
-                            </select>
-                            <label>Min Rating</label>
-                            <svg class="chevron-down"><use href="#chevron-icon"></use></svg>
-                          </div>
+                              <!-- Min Rating -->
+                              <div class="state">
+                                <select name="min_rating" id="min_rating">
+                                  <option value="">Any Rating</option>
+                                  <option value="1">1+</option>
+                                  <option value="2">2+</option>
+                                  <option value="3">3+</option>
+                                  <option value="4">4+</option>
+                                  <option value="5">5</option>
+                                </select>
+                                <label>Min Rating</label>
+                                <svg class="chevron-down"><use href="#chevron-icon"></use></svg>
+                              </div>
+                            </div>
                         </div>
-            </div>
-          <div class="col-md-2 no-pad-left-10">
-            <button type="submit" name="search" class="primary-btn serach-btn">SEARCH</button>
-          </div>
-        </div>
-      </form>
+                    <div class="col-md-2 no-pad-left-10">
+                        <button type="submit" name="search" class="primary-btn serach-btn">SEARCH</button>
+                    </div>
+                </div>
+            </form>
+            </section>
     </div>
             </div>
             <div class="hero-right">
