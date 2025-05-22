@@ -1,0 +1,188 @@
+* {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: #fcf6f6;
+    height: 100vh;
+}
+
+header {
+    background: linear-gradient(90deg, #c34542, #dfe09d);
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+}
+
+header .logo {
+  font-size: 1.5rem;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+header .actions {
+  display: flex;
+  gap: 1rem;
+}
+
+header .actions a, header .actions button {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.search-section {
+  display: flex; /* Ensure flex is active */
+  justify-content: right;
+  align-items: center;
+  margin: 2rem 0;
+}
+
+.search-box {
+  width: 300px !important; /* Force small width */
+  min-width: 0 !important; /* Prevent flex growth */
+  max-width: 300px !important; /* Hard limit */
+  box-shadow: none;
+  border-radius: 20px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  flex: none !important; /* Prevent stretching */
+  padding: 0;
+  margin: 0 10px;
+}
+
+.search-box input {
+  width: 100% !important;
+  padding: 0.4rem 0.6rem !important;
+  font-size: 0.9rem !important;
+  border: none;
+  outline: none;
+  background: transparent;
+  flex-shrink: 1;
+}
+
+.search-box button {
+  width: 30% !important;
+  padding: 0 0.5rem !important;
+  font-size: 0.9rem !important;
+  background: transparent;
+  color: #c34542;
+  border: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.hero-section {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 2rem;
+  margin: 2rem 0 2rem 0;
+}
+
+.hero-left {
+  flex: 1 1 0;
+  min-width: 300px;
+}
+
+.hero-left h1 {
+  text-align: left;
+  margin-bottom: 1.5rem;
+  padding-top: 2rem;
+  font-size: 5rem;
+  font-family: 'Baloo 2', 'Comic Neue', 'Segoe UI', cursive, sans-serif;
+  line-height: 1.1;
+  color: #c34542;
+  font-weight: 800;
+}
+
+.hero-left h3 {
+  text-align: left;
+  margin-bottom: 1.5rem;
+  font-family: Helvetica, Roboto, Fira Sans, sans-serif;
+  font-size: 1.8rem;
+  font-weight: 500;
+  color: #db8c8a;
+}
+
+.hero-left section {
+  margin: 0;
+  max-width: 500px;
+}
+
+.hero-right {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-right img {
+  max-width: 400px;
+  max-height: 400px;
+  width: 100%;
+  height: auto;
+  border-radius: 20px;
+}
+
+
+.services-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1.5rem;
+  padding: 2rem;
+}
+
+.service-card {
+  background: white;
+  border-radius: 20px;
+  padding: 1rem;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  transition: transform 0.2s ease;
+  text-align: center;
+}
+
+.service-card:hover {
+  transform: translateY(-5px);
+}
+
+.service-card img {
+  max-width: 100%;
+  border-radius: 15px;
+}
+
+.service-card h3 {
+  margin-top: 1rem;
+  font-size: 1.1rem;
+  color: #333;
+}
+
+.profile-btn {
+  background-color: white;
+  border: 2px solid #a18cd1;
+  color: #a18cd1;
+  padding: 0.5rem 1rem;
+  border-radius: 30px;
+  transition: 0.3s;
+}
+
+.profile-btn:hover {
+  background-color: #a18cd1;
+  color: white;
+}
+
+.main-wrapper {
+    padding-top: 2vw;
+    padding-left: 5vw;
+    padding-right: 7vw;
+}
