@@ -27,7 +27,7 @@ $stmt = $pdo->query("
 ");
 $allServices = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-// Handle service filter/search form
+// Filter query
 $searchResults = [];
 if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])) {
     $genre = $_GET['genre'] ?? '';
@@ -107,7 +107,7 @@ if (isset($_GET['username'])) {
 <body>
     <h1>Welcome to Noyzzy</h1>
 
-    <!-- ✅ Show success message after publishing a service -->
+    <!-- Sucess message -->
     <?php if (isset($_GET['success']) && $_GET['success'] === 'service_created'): ?>
         <p style="color: green;"><strong>Service successfully created!</strong></p>
     <?php endif; ?>
@@ -184,7 +184,17 @@ if (isset($_GET['username'])) {
                     <p><strong>Musicians:</strong> <?= $musicians ? implode(', ', $musicians) : '—' ?></p>
                     <p><?= htmlspecialchars($service['description']) ?></p>
                     <p>Genre: <?= htmlspecialchars($service['genre']) ?></p>
-                    <p>Price per Hour: €<?= htmlspecialchars($service['price_per_hour']) ?></p>
+                    <?php
+                    // Check for a custom offer for this user                        
+                        $customOffer = null;
+                        $isAuthor = in_array($_SESSION['user']['id'], $ids);
+                        if ($isAuthor || $_SESSION['user']['id'] != $ids[0]) { // user is author or not the first musician which is basically the author
+                            $stmt = $pdo->prepare("SELECT offer_amount FROM custom_offers WHERE service_id = ? AND (recipient_id = ? OR sender_id = ?) AND status = 'accepted' ORDER BY created_at DESC LIMIT 1");
+                            $stmt->execute([$service['id'], $_SESSION['user']['id'], $_SESSION['user']['id']]);
+                            $customOffer = $stmt->fetchColumn();
+                        }
+                    ?>
+                    <p>Price per Hour: €<?= htmlspecialchars($customOffer !== false && $customOffer !== null ? $customOffer : $service['price_per_hour']) ?></p>
                     <p>Average Rating: <?= htmlspecialchars(number_format($service['avg_rating'], 1)) ?>/5</p>
                     <p>Min Duration: <?= htmlspecialchars($service['min_duration_minutes']) ?> min</p>
                     <p>Max Duration: <?= htmlspecialchars($service['max_duration_minutes']) ?> min</p>
@@ -192,14 +202,15 @@ if (isset($_GET['username'])) {
                         <img src="<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
                     <?php endif; ?>
                     <?php
-                    $isAuthor = in_array($_SESSION['user']['id'], $ids);
                     if ($isAuthor) {
                         echo '<a href="service_chat_inbox.php?service_id=' . htmlspecialchars($service['id']) . '"><button type="button">View Service Chats</button></a>';
                     }
                     ?>
+                    <?php if (!$isAuthor): ?>
                     <a href="payment_page.php?service_id=<?= htmlspecialchars($service['id']) ?>">
                         <button type="button">Simulate Payment</button>
                     </a>
+                    <?php endif; ?>
                     <span class="payment-status" id="payment-status-<?= htmlspecialchars($service['id']) ?>"></span>
                 </li>
             <?php endforeach; ?>
@@ -208,7 +219,7 @@ if (isset($_GET['username'])) {
         <p>No services available.</p>
     <?php endif; ?>
 
-    <!-- Search Results Section -->
+    <!-- Search Results Section (will probably implement a function for this) -->
     <?php if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])): ?>
         <h2>Search Results</h2>
         <?php if (!empty($searchResults)): ?>
@@ -239,7 +250,17 @@ if (isset($_GET['username'])) {
                         <p><strong>Musicians:</strong> <?= $musicians ? implode(', ', $musicians) : '—' ?></p>
                         <p><?= htmlspecialchars($service['description']) ?></p>
                         <p>Genre: <?= htmlspecialchars($service['genre']) ?></p>
-                        <p>Price per Hour: €<?= htmlspecialchars($service['price_per_hour']) ?></p>
+                        <?php
+                        // Check for a custom offer for this user
+                            $customOffer = null;
+                            $isAuthor = in_array($_SESSION['user']['id'], $ids);
+                            if ($isAuthor || $_SESSION['user']['id'] != $ids[0]) { // user is author or not the first musician which is basically the author
+                                $stmt = $pdo->prepare("SELECT offer_amount FROM custom_offers WHERE service_id = ? AND (recipient_id = ? OR sender_id = ?) AND status = 'accepted' ORDER BY created_at DESC LIMIT 1");
+                                $stmt->execute([$service['id'], $_SESSION['user']['id'], $_SESSION['user']['id']]);
+                                $customOffer = $stmt->fetchColumn();
+                            }
+                        ?>
+                        <p>Price per Hour: €<?= htmlspecialchars($customOffer !== false && $customOffer !== null ? $customOffer : $service['price_per_hour']) ?></p>
                         <p>Average Rating: <?= htmlspecialchars(number_format($service['avg_rating'], 1)) ?>/5</p>
                         <p>Min Duration: <?= htmlspecialchars($service['min_duration_minutes']) ?> min</p>
                         <p>Max Duration: <?= htmlspecialchars($service['max_duration_minutes']) ?> min</p>
@@ -247,7 +268,6 @@ if (isset($_GET['username'])) {
                             <img src="<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
                         <?php endif; ?>
                         <?php
-                        $isAuthor = in_array($_SESSION['user']['id'], $ids);
                         if ($isAuthor) {
                             echo '<a href="service_chat_inbox.php?service_id=' . htmlspecialchars($service['id']) . '"><button type="button">View Service Chats</button></a>';
                         }

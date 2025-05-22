@@ -23,16 +23,27 @@ if (!$stmt->fetch()) {
     exit();
 }
 
-// Get all users who have messaged about this service
+// Get all users who have messaged or have custom offers about this service
 $stmt = $pdo->prepare("
-    SELECT DISTINCT
-        CASE
-            WHEN sender_id = :author THEN recipient_id
-            ELSE sender_id
-        END AS user_id
-    FROM messages
-    WHERE service_id = :service_id AND (sender_id = :author OR recipient_id = :author)
-      AND user_id != :author
+    SELECT DISTINCT user_id FROM (
+        SELECT 
+            CASE
+                WHEN sender_id = :author THEN recipient_id
+                ELSE sender_id
+            END AS user_id
+        FROM messages
+        WHERE service_id = :service_id AND (sender_id = :author OR recipient_id = :author)
+          AND user_id != :author
+        UNION
+        SELECT 
+            CASE
+                WHEN sender_id = :author THEN recipient_id
+                ELSE sender_id
+            END AS user_id
+        FROM custom_offers
+        WHERE service_id = :service_id AND (sender_id = :author OR recipient_id = :author)
+          AND user_id != :author
+    )
 ");
 $stmt->execute(['service_id' => $serviceId, 'author' => $userId]);
 $users = $stmt->fetchAll(PDO::FETCH_COLUMN);
@@ -44,7 +55,7 @@ $users = $stmt->fetchAll(PDO::FETCH_COLUMN);
 <body>
     <h1>Chats for Service #<?= htmlspecialchars($serviceId) ?></h1>
     <?php if (empty($users)): ?>
-        <p>No users have messaged you about this service yet.</p>
+        <p>No users have messaged you or sent offers about this service yet.</p>
     <?php else: ?>
         <ul>
             <?php foreach ($users as $uid): ?>

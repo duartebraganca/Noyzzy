@@ -13,10 +13,9 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     durationNumber.addEventListener('input', function() {
         let val = parseInt(this.value, 10);
-        if (isNaN(val)) val = durationSlider.min;
-        if (val < durationSlider.min) val = durationSlider.min;
-        if (val > durationSlider.max) val = durationSlider.max;
-        this.value = val;
+        if (isNaN(val)) val = parseInt(durationSlider.min, 10);
+        if (val < parseInt(durationSlider.min, 10)) val = parseInt(durationSlider.min, 10);
+        if (val > parseInt(durationSlider.max, 10)) val = parseInt(durationSlider.max, 10);
         durationSlider.value = val;
         updatePrice(val);
     });
