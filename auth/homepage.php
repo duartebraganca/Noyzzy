@@ -27,7 +27,7 @@ $stmt = $pdo->query("
 ");
 $allServices = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-// Handle service filter/search form
+// Filter query
 $searchResults = [];
 if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])) {
     $genre = $_GET['genre'] ?? '';
@@ -107,7 +107,7 @@ if (isset($_GET['username'])) {
 <body>
     <h1>Welcome to Noyzzy</h1>
 
-    <!-- ✅ Show success message after publishing a service -->
+    <!-- Sucess message -->
     <?php if (isset($_GET['success']) && $_GET['success'] === 'service_created'): ?>
         <p style="color: green;"><strong>Service successfully created!</strong></p>
     <?php endif; ?>
@@ -171,20 +171,47 @@ if (isset($_GET['username'])) {
                     $musicians = [];
                     for ($i = 0; $i < count($names); $i++) {
                         if (isset($ids[$i]) && trim($names[$i]) !== '—') {
-                            $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . htmlspecialchars($names[$i]) . '</a>';
+                            // Only show chat button if the musician is NOT the logged-in user
+                            if ($_SESSION['user']['id'] != $ids[$i]) {
+                                $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . htmlspecialchars($names[$i]) . '</a>'
+                                    . ' <a href="chat.php?user_id=' . htmlspecialchars($ids[$i]) . '&service_id=' . htmlspecialchars($service['id']) . '"><button type="button">Chat</button></a>';
+                            } else {
+                                $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . htmlspecialchars($names[$i]) . '</a>';
+                            }
                         }
                     }
                     ?>
                     <p><strong>Musicians:</strong> <?= $musicians ? implode(', ', $musicians) : '—' ?></p>
                     <p><?= htmlspecialchars($service['description']) ?></p>
                     <p>Genre: <?= htmlspecialchars($service['genre']) ?></p>
-                    <p>Price per Hour: €<?= htmlspecialchars($service['price_per_hour']) ?></p>
+                    <?php
+                    // Check for a custom offer for this user                        
+                        $customOffer = null;
+                        $isAuthor = in_array($_SESSION['user']['id'], $ids);
+                        if ($isAuthor || $_SESSION['user']['id'] != $ids[0]) { // user is author or not the first musician which is basically the author
+                            $stmt = $pdo->prepare("SELECT offer_amount FROM custom_offers WHERE service_id = ? AND (recipient_id = ? OR sender_id = ?) AND status = 'accepted' ORDER BY created_at DESC LIMIT 1");
+                            $stmt->execute([$service['id'], $_SESSION['user']['id'], $_SESSION['user']['id']]);
+                            $customOffer = $stmt->fetchColumn();
+                        }
+                    ?>
+                    <p>Price per Hour: €<?= htmlspecialchars($customOffer !== false && $customOffer !== null ? $customOffer : $service['price_per_hour']) ?></p>
                     <p>Average Rating: <?= htmlspecialchars(number_format($service['avg_rating'], 1)) ?>/5</p>
                     <p>Min Duration: <?= htmlspecialchars($service['min_duration_minutes']) ?> min</p>
                     <p>Max Duration: <?= htmlspecialchars($service['max_duration_minutes']) ?> min</p>
                     <?php if (!empty($service['media_path'])): ?>
                         <img src="<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
                     <?php endif; ?>
+                    <?php
+                    if ($isAuthor) {
+                        echo '<a href="service_chat_inbox.php?service_id=' . htmlspecialchars($service['id']) . '"><button type="button">View Service Chats</button></a>';
+                    }
+                    ?>
+                    <?php if (!$isAuthor): ?>
+                    <a href="payment_page.php?service_id=<?= htmlspecialchars($service['id']) ?>">
+                        <button type="button">Simulate Payment</button>
+                    </a>
+                    <?php endif; ?>
+                    <span class="payment-status" id="payment-status-<?= htmlspecialchars($service['id']) ?>"></span>
                 </li>
             <?php endforeach; ?>
         </ul>
@@ -192,7 +219,7 @@ if (isset($_GET['username'])) {
         <p>No services available.</p>
     <?php endif; ?>
 
-    <!-- Search Results Section -->
+    <!-- Search Results Section (will probably implement a function for this) -->
     <?php if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])): ?>
         <h2>Search Results</h2>
         <?php if (!empty($searchResults)): ?>
@@ -210,20 +237,41 @@ if (isset($_GET['username'])) {
                         $musicians = [];
                         for ($i = 0; $i < count($names); $i++) {
                             if (isset($ids[$i]) && trim($names[$i]) !== '—') {
-                                $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . htmlspecialchars($names[$i]) . '</a>';
+                                // Only show chat button if the musician is NOT the logged-in user
+                                if ($_SESSION['user']['id'] != $ids[$i]) {
+                                    $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . htmlspecialchars($names[$i]) . '</a>'
+                                        . ' <a href="chat.php?user_id=' . htmlspecialchars($ids[$i]) . '&service_id=' . htmlspecialchars($service['id']) . '"><button type="button">Chat</button></a>';
+                                } else {
+                                    $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . htmlspecialchars($names[$i]) . '</a>';
+                                }
                             }
                         }
                         ?>
                         <p><strong>Musicians:</strong> <?= $musicians ? implode(', ', $musicians) : '—' ?></p>
                         <p><?= htmlspecialchars($service['description']) ?></p>
                         <p>Genre: <?= htmlspecialchars($service['genre']) ?></p>
-                        <p>Price per Hour: €<?= htmlspecialchars($service['price_per_hour']) ?></p>
+                        <?php
+                        // Check for a custom offer for this user
+                            $customOffer = null;
+                            $isAuthor = in_array($_SESSION['user']['id'], $ids);
+                            if ($isAuthor || $_SESSION['user']['id'] != $ids[0]) { // user is author or not the first musician which is basically the author
+                                $stmt = $pdo->prepare("SELECT offer_amount FROM custom_offers WHERE service_id = ? AND (recipient_id = ? OR sender_id = ?) AND status = 'accepted' ORDER BY created_at DESC LIMIT 1");
+                                $stmt->execute([$service['id'], $_SESSION['user']['id'], $_SESSION['user']['id']]);
+                                $customOffer = $stmt->fetchColumn();
+                            }
+                        ?>
+                        <p>Price per Hour: €<?= htmlspecialchars($customOffer !== false && $customOffer !== null ? $customOffer : $service['price_per_hour']) ?></p>
                         <p>Average Rating: <?= htmlspecialchars(number_format($service['avg_rating'], 1)) ?>/5</p>
                         <p>Min Duration: <?= htmlspecialchars($service['min_duration_minutes']) ?> min</p>
                         <p>Max Duration: <?= htmlspecialchars($service['max_duration_minutes']) ?> min</p>
                         <?php if (!empty($service['media_path'])): ?>
                             <img src="<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
                         <?php endif; ?>
+                        <?php
+                        if ($isAuthor) {
+                            echo '<a href="service_chat_inbox.php?service_id=' . htmlspecialchars($service['id']) . '"><button type="button">View Service Chats</button></a>';
+                        }
+                        ?>
                     </li>
                 <?php endforeach; ?>
             </ul>
@@ -232,6 +280,7 @@ if (isset($_GET['username'])) {
         <?php endif; ?>
     <?php endif; ?>
     <script src="username_search.js"></script>
+    <script src="payment.js"></script>
 </body>
 </html>
 

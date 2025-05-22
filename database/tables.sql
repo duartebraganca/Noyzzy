@@ -5,6 +5,8 @@ DROP TABLE IF EXISTS services;
 DROP TABLE IF EXISTS musician_profiles;
 DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS genres;
+DROP TABLE IF EXISTS messages;
+DROP TABLE IF EXISTS custom_offers;
 
 CREATE TABLE users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -66,5 +68,24 @@ CREATE TABLE reviews (
     client_id INT REFERENCES users(id) ON DELETE SET NULL,
     rating INT CHECK (rating BETWEEN 1 AND 5),
     comment TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sender_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    recipient_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    service_id INTEGER REFERENCES services(id) ON DELETE CASCADE,
+    content TEXT NOT NULL,
+    sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE custom_offers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    service_id INTEGER NOT NULL REFERENCES services(id) ON DELETE CASCADE,
+    sender_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    recipient_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    offer_amount NUMERIC(10, 2) NOT NULL,
+    status TEXT CHECK(status IN ('pending', 'accepted', 'declined')) DEFAULT 'pending',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
