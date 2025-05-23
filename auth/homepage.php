@@ -3,6 +3,10 @@ session_start();
 $pdo = new PDO('sqlite:../database/database.db');
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
+// Fetch all genres
+$stmt = $pdo->query("SELECT name FROM genres ORDER BY name ASC");
+$genres = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
 // Main query: fetch all services and associated musicians
 $stmt = $pdo->query("
     SELECT 
@@ -138,10 +142,16 @@ if (isset($_GET['username'])) {
                             <div class="styled-input wide multi">
                               <!-- Genre -->
                               <div class="first-name">
-                                <input type="text" name="genre" id="genre" placeholder=" " />
+                                <select name="genre" id="genre">
+                                  <option value="">Any Genre</option>
+                                  <?php foreach ($genres as $genre): ?>
+                                    <option value="<?= htmlspecialchars($genre) ?>" <?= isset($_GET['genre']) && $_GET['genre'] === $genre ? 'selected' : '' ?>>
+                                      <?= htmlspecialchars($genre) ?>
+                                    </option>
+                                  <?php endforeach; ?>
+                                </select>
                                 <label>Genre</label>
-                                <svg class="icon--check"><use href="#check-icon"></use></svg>
-                                <svg class="icon--error"><use href="#error-icon"></use></svg>
+                                <svg class="chevron-down"><use href="#chevron-icon"></use></svg>
                               </div>
 
                               <!-- Max Price -->
