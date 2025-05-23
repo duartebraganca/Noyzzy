@@ -156,7 +156,7 @@ if (isset($_GET['username'])) {
 
                               <!-- Max Price -->
                               <div class="last-name">
-                                <input type="number" name="max_price" id="max_price" step="0.01" placeholder=" " />
+                                <input type="number" name="max_price" id="max_price" step="1" min="0" placeholder=" " />
                                 <label>Max Price (€)</label>
                                 <svg class="icon--check"><use href="#check-icon"></use></svg>
                                 <svg class="icon--error"><use href="#error-icon"></use></svg>
@@ -164,7 +164,7 @@ if (isset($_GET['username'])) {
 
                               <!-- Min Duration -->
                               <div class="city">
-                                <input type="number" name="min_duration" id="min_duration" placeholder=" " />
+                                <input type="number" name="min_duration" id="min_duration" min="0" placeholder=" " />
                                 <label>Min Duration</label>
                                 <svg class="icon--check"><use href="#check-icon"></use></svg>
                                 <svg class="icon--error"><use href="#error-icon"></use></svg>
