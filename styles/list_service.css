@@ -1,0 +1,113 @@
+/* Reset and Base */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(to top right, #b92325, #c2e47b);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+}
+
+/* Form Container */
+form {
+    background-color: #ffffff;
+    padding: 40px 50px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    max-width: 600px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+h1 {
+    margin-bottom: 10px;
+    font-size: 24px;
+    font-weight: bold;
+    color: #333;
+    text-align: center;
+}
+
+/* Input Fields */
+input[type="text"],
+input[type="number"],
+input[type="file"],
+textarea,
+select {
+    padding: 12px 15px;
+    font-size: 16px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    outline: none;
+    transition: border 0.3s ease, box-shadow 0.3s ease;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: #9abf30;
+    box-shadow: 0 0 5px rgba(155, 200, 75, 0.4);
+}
+
+/* Buttons */
+button[type="submit"],
+button[type="button"] {
+    padding: 14px;
+    font-size: 16px;
+    background-color: #e7e599;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.3s ease;
+}
+
+button:hover {
+    background-color: #d7d57f;
+}
+
+/* Inline buttons (e.g., musician add) */
+#add_musician_btn {
+    margin-left: 10px;
+}
+
+/* Musician list styling */
+#musician_list {
+    list-style: none;
+    padding: 0;
+    margin: 5px 0 0 0;
+}
+
+#musician_list li {
+    padding: 5px 10px;
+    background-color: #f0f0f0;
+    border-radius: 6px;
+    margin-bottom: 5px;
+    display: inline-block;
+}
+
+/* File input */
+input[type="file"] {
+    background-color: #fafafa;
+}
+
+/* Home link */
+a {
+    text-align: center;
+    margin-top: 10px;
+    font-size: 14px;
+    color: #1e70bf;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
