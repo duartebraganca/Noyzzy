@@ -102,7 +102,7 @@ if (isset($_GET['username'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/styles/homepage.css">~
+    <link rel="stylesheet" href="/styles/homepage.css">
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500&display=swap" rel="stylesheet">
     
     <title>Client Homepage</title>
