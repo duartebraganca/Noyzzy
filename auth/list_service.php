@@ -198,7 +198,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
   </div>
   <div class="form-actions">
     <button type="submit"><?= $serviceId ? 'Update Service' : 'Publish Service' ?></button>
-    <a href="homepage.php"><button type="button">Home Page</button></a>
+  <button type="button" onclick="window.location.href='homepage.php'">Home Page</button>
   </div>
 </form>
 
