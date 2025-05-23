@@ -34,54 +34,8 @@ $allServices = $stmt->fetchAll(PDO::FETCH_ASSOC);
 // Filter query
 $searchResults = [];
 if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])) {
-    $genre = $_GET['genre'] ?? '';
-    $maxPrice = is_numeric($_GET['max_price']) ? (float)$_GET['max_price'] : null;
-    $minDuration = is_numeric($_GET['min_duration']) ? (int)$_GET['min_duration'] : null;
-    $minRating = is_numeric($_GET['min_rating']) ? (float)$_GET['min_rating'] : null;
-
-    $query = "
-        SELECT 
-            s.id, 
-            s.title, 
-            s.description, 
-            g.name AS genre, 
-            s.price_per_hour, 
-            s.min_duration_minutes,
-            s.max_duration_minutes,
-            s.media_path, 
-            AVG(r.rating) AS avg_rating,
-            COALESCE(GROUP_CONCAT(u.name || ' (' || u.username || ')', ', '), '—') AS musician_names,
-            GROUP_CONCAT(u.id) AS musician_ids
-        FROM services s
-        LEFT JOIN service_musicians sm ON s.id = sm.service_id
-        LEFT JOIN users u ON sm.musician_id = u.id
-        LEFT JOIN reviews r ON s.id = r.service_id
-        LEFT JOIN genres g ON s.genre_id = g.id
-        WHERE 1=1
-    ";
-    $params = [];
-
-    if (!empty($genre)) {
-        $query .= " AND g.name = ?";
-        $params[] = $genre;
-    }
-    if (!is_null($maxPrice)) {
-        $query .= " AND s.price_per_hour <= ?";
-        $params[] = $maxPrice;
-    }
-    if (!is_null($minDuration)) {
-        $query .= " AND s.min_duration_minutes >= ?";
-        $params[] = $minDuration;
-    }
-    if (!is_null($minRating)) {
-        $query .= " AND r.rating >= ?";
-        $params[] = $minRating;
-    }
-
-    $query .= " GROUP BY s.id ORDER BY avg_rating DESC, s.created_at DESC";
-    $stmt = $pdo->prepare($query);
-    $stmt->execute($params);
-    $searchResults = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    header("Location: search_results.php?" . http_build_query($_GET));
+    exit();
 }
 
 // Handle user search
@@ -136,7 +90,7 @@ if (isset($_GET['username'])) {
                     <h1>Spin your sound,<br>book your vibe.</h1>
                     <h3>Noyzyy connects you with talented performers at a moment's notice</h3>
                     <section class="search-section">
-                      <form id="header-search-people" class="form-area" method="GET" action="" novalidate autocomplete="off">
+                      <form id="header-search-people" class="form-area" method="GET" action="search_results.php" novalidate autocomplete="off">
                         <div class="row">
                           <div class="col-md-10">
                             <div class="styled-input wide multi">
@@ -267,65 +221,6 @@ if (isset($_GET['username'])) {
                 <p style="text-align:center;">No services available.</p>
             <?php endif; ?>
         </div>
-
-        <!-- Search Results Section -->
-        <?php if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])): ?>
-            <h2 style="text-align:center;">Search Results</h2>
-            <div class="services-container">
-            <?php if (!empty($searchResults)): ?>
-                <?php foreach ($searchResults as $service): ?>
-                    <div class="service-card">
-                        <h3>
-                            <a href="service.php?id=<?= htmlspecialchars($service['id']) ?>">
-                                <?= htmlspecialchars($service['title']) ?>
-                            </a>
-                        </h3>
-                        <?php
-                        $names = explode(', ', $service['musician_names']);
-                        $ids = explode(',', $service['musician_ids']);
-                        $musicians = [];
-                        for ($i = 0; $i < count($names); $i++) {
-                            if (isset($ids[$i]) && trim($names[$i]) !== '—') {
-                                if ($_SESSION['user']['id'] != $ids[$i]) {
-                                    $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . htmlspecialchars($names[$i]) . '</a>'
-                                        . ' <a href="chat.php?user_id=' . htmlspecialchars($ids[$i]) . '&service_id=' . htmlspecialchars($service['id']) . '"><button type="button">Chat</button></a>';
-                                } else {
-                                    $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . htmlspecialchars($names[$i]) . '</a>';
-                                }
-                            }
-                        }
-                        ?>
-                        <p><strong>Musicians:</strong> <?= $musicians ? implode(', ', $musicians) : '—' ?></p>
-                        <p><?= htmlspecialchars($service['description']) ?></p>
-                        <p>Genre: <?= htmlspecialchars($service['genre']) ?></p>
-                        <?php
-                            $customOffer = null;
-                            $isAuthor = in_array($_SESSION['user']['id'], $ids);
-                            if ($isAuthor || $_SESSION['user']['id'] != $ids[0]) {
-                                $stmt = $pdo->prepare("SELECT offer_amount FROM custom_offers WHERE service_id = ? AND (recipient_id = ? OR sender_id = ?) AND status = 'accepted' ORDER BY created_at DESC LIMIT 1");
-                                $stmt->execute([$service['id'], $_SESSION['user']['id'], $_SESSION['user']['id']]);
-                                $customOffer = $stmt->fetchColumn();
-                            }
-                        ?>
-                        <p>Price per Hour: €<?= htmlspecialchars($customOffer !== false && $customOffer !== null ? $customOffer : $service['price_per_hour']) ?></p>
-                        <p>Average Rating: <?= htmlspecialchars(number_format($service['avg_rating'], 1)) ?>/5</p>
-                        <p>Min Duration: <?= htmlspecialchars($service['min_duration_minutes']) ?> min</p>
-                        <p>Max Duration: <?= htmlspecialchars($service['max_duration_minutes']) ?> min</p>
-                        <?php if (!empty($service['media_path'])): ?>
-                            <img src="<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
-                        <?php endif; ?>
-                        <?php
-                        if ($isAuthor) {
-                            echo '<a href="service_chat_inbox.php?service_id=' . htmlspecialchars($service['id']) . '"><button type="button">View Service Chats</button></a>';
-                        }
-                        ?>
-                    </div>
-                <?php endforeach; ?>
-            <?php else: ?>
-                <p style="text-align:center;">No services match your search criteria.</p>
-            <?php endif; ?>
-            </div>
-        <?php endif; ?>
     </div>
 
     <script src="username_search.js"></script>
