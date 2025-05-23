@@ -12,9 +12,12 @@ if (!$serviceId) {
 // Fetch service info
 $stmt = $pdo->prepare("
     SELECT s.*, 
-           COALESCE(GROUP_CONCAT(u.name || ' (' || u.username || ')', ', '), '—') AS musician_names,
+
+           g.name as genre_name,
+           GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ') AS musician_names,
            GROUP_CONCAT(u.id) AS musician_ids
     FROM services s
+    LEFT JOIN genres g ON s.genre_id = g.id
     LEFT JOIN service_musicians sm ON s.id = sm.service_id
     LEFT JOIN users u ON sm.musician_id = u.id
     WHERE s.id = ?
@@ -96,7 +99,7 @@ if (isset($_SESSION['user'])) {
 <body>
     <h1><?= htmlspecialchars($service['title']) ?></h1>
     <p><strong>Description:</strong> <?= htmlspecialchars($service['description']) ?></p>
-    <p><strong>Genre:</strong> <?= htmlspecialchars($service['genre']) ?></p>
+    <p><strong>Genre:</strong> <?= htmlspecialchars($service['genre_name']) ?></p>
     <p><strong>Price per Hour:</strong> €<?= htmlspecialchars($service['price_per_hour']) ?></p>
     <p><strong>Min Duration:</strong> <?= htmlspecialchars($service['min_duration_minutes']) ?> min</p>
     <p><strong>Max Duration:</strong> <?= htmlspecialchars($service['max_duration_minutes']) ?> min</p>

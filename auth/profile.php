@@ -104,6 +104,12 @@ $services = $serviceStmt->fetchAll(PDO::FETCH_ASSOC);
         <p><strong>Role:</strong> <?= htmlspecialchars($user['role']) ?></p>
     </div>
 
+    <?php if ($_SESSION['user']['id'] != $user['id']): ?>
+        <a href="chat.php?user_id=<?= htmlspecialchars($user['id']) ?>">
+            <button type="button">Chat with <?= htmlspecialchars($user['username']) ?></button>
+        </a>
+    <?php endif; ?>
+
     <div>
         <a href="logout.php"><button type="button">Logout</button></a>
     </div>
