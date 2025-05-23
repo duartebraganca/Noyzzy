@@ -43,44 +43,65 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit();
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <title>Payment for <?= htmlspecialchars($service['title']) ?></title>
+    <link rel="stylesheet" href="/styles/list_service.css">
 </head>
 <body>
-    <h1>Payment for <?= htmlspecialchars($service['title']) ?></h1>
-    <?php if (!$isAuthor): ?>
-    <form method="POST" id="payment-form">
-        <label for="duration-slider">Choose Duration (minutes):</label><br>
-        <input type="range" name="duration" id="duration-slider" min="<?= $service['min_duration_minutes'] ?>" max="<?= $service['max_duration_minutes'] ?>" step="1" value="<?= $selectedDuration ?>">
-        <input type="number" id="duration-number" min="<?= $service['min_duration_minutes'] ?>" max="<?= $service['max_duration_minutes'] ?>" step="1" value="<?= $selectedDuration ?>" style="width: 60px; margin-left: 10px;"> min<br>
-        <p><strong>Final Price:</strong> €<span id="final-price" data-price-per-hour="<?= htmlspecialchars($customOffer !== false && $customOffer !== null ? $customOffer : $service['price_per_hour']) ?>"><?= number_format((($customOffer !== false && $customOffer !== null ? $customOffer : $service['price_per_hour']) * $service['min_duration_minutes'] / 60), 2) ?></span></p>
-        <hr>
-        <h2>Billing Information</h2>
-        <label for="billing_name">Full Name:</label><br>
-        <input type="text" name="billing_name" id="billing_name" required><br>
-        <label for="billing_address">Address:</label><br>
-        <input type="text" name="billing_address" id="billing_address" required><br>
-        <label for="billing_city">City:</label><br>
-        <input type="text" name="billing_city" id="billing_city" required><br>
-        <label for="billing_postal">Postal Code:</label><br>
-        <input type="text" name="billing_postal" id="billing_postal" required><br>
-        <label for="billing_country">Country:</label><br>
-        <input type="text" name="billing_country" id="billing_country" required><br>
-        <hr>
-        <h2>Card Details</h2>
-        <label>Card Number:</label><br>
-        <input type="text" name="card_number" maxlength="19" required><br>
-        <label>Expiration Date:</label><br>
-        <input type="text" name="exp_date" placeholder="MM/YY" maxlength="5" required><br>
-        <label>CVV:</label><br>
-        <input type="text" name="cvv" maxlength="4" required><br>
-        <button type="submit">Finish Payment</button>
+    <form method="POST" class="service-form" id="payment-form">
+        <h1>Payment for <?= htmlspecialchars($service['title']) ?></h1>
+        <?php if (!$isAuthor): ?>
+        <div class="form-columns">
+            <div class="form-col">
+                <label for="duration-slider">Choose Duration (minutes):</label>
+                <input type="range" name="duration" id="duration-slider"
+                    min="<?= $service['min_duration_minutes'] ?>"
+                    max="<?= $service['max_duration_minutes'] ?>"
+                    step="1"
+                    value="<?= $selectedDuration ?>">
+                <input type="number" id="duration-number"
+                    min="<?= $service['min_duration_minutes'] ?>"
+                    max="<?= $service['max_duration_minutes'] ?>"
+                    step="1"
+                    value="<?= $selectedDuration ?>"
+                    style="width: 60px; margin-left: 10px;"> min
+
+                <p><strong>Final Price:</strong> €<span id="final-price"
+                    data-price-per-hour="<?= htmlspecialchars($customOffer !== false && $customOffer !== null ? $customOffer : $service['price_per_hour']) ?>">
+                    <?= number_format((($customOffer !== false && $customOffer !== null ? $customOffer : $service['price_per_hour']) * $service['min_duration_minutes'] / 60), 2) ?>
+                </span></p>
+                <h2>Billing Information</h2>
+                <label for="billing_name">Full Name:</label>
+                <input type="text" name="billing_name" id="billing_name" required>
+                <label for="billing_address">Address:</label>
+                <input type="text" name="billing_address" id="billing_address" required>
+                <label for="billing_city">City:</label>
+                <input type="text" name="billing_city" id="billing_city" required>
+                <label for="billing_postal">Postal Code:</label>
+                <input type="text" name="billing_postal" id="billing_postal" required>
+                <label for="billing_country">Country:</label>
+                <input type="text" name="billing_country" id="billing_country" required>
+            </div>
+            <div class="form-col">
+                <h2>Card Details</h2>
+                <label>Card Number:</label>
+                <input type="text" name="card_number" maxlength="19" required>
+                <label>Expiration Date:</label>
+                <input type="text" name="exp_date" placeholder="MM/YY" maxlength="5" required>
+                <label>CVV:</label>
+                <input type="text" name="cvv" maxlength="4" required>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="submit">Finish Payment</button>
+            <button type="button" onclick="window.location.href='homepage.php'">Cancel</button>
+        </div>
+        <?php endif; ?>
     </form>
-    <a href="homepage.php"><button type="button">Cancel</button></a>
-    <?php endif; ?>
     <script src="payment_page.js"></script>
 </body>
 </html>
