@@ -21,6 +21,12 @@ header {
     border-bottom-right-radius: 20px;
 }
 
+.header-right {
+    display: flex;
+    align-items: center;
+}
+
+
 header .logo {
   font-size: 1.5rem;
   font-weight: bold;
@@ -87,7 +93,6 @@ header .actions a, header .actions button {
   justify-content: center;
   align-items: flex-start;
   gap: 2rem;
-  margin: 2rem 0 2rem 0;
 }
 
 .hero-left {
@@ -190,8 +195,8 @@ header .actions a, header .actions button {
 
 .main-wrapper {
     padding-top: 2vw;
-    padding-left: 5vw;
-    padding-right: 7vw;
+    padding-left: 3vw;
+    padding-right: 3vw;
 }
 
 /* Search Form Styles */

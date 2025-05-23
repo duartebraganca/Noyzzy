@@ -104,25 +104,27 @@ if (isset($_GET['username'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/styles/homepage.css">
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500&display=swap" rel="stylesheet">
-    
     <title>Client Homepage</title>
 </head>
 <body>
     <!-- Header with logo, user search, and actions -->
     <header>
         <div class="logo">Noyzzy</div>
-        <form class="search-box" method="GET" action="" style="margin: 0 2rem; flex: 1;">
-            <input type="text" name="username" placeholder="Search for a user" required>
-            <button type="submit">Search</button>
-        </form>
-        <div class="actions">
-            <a href="profile.php">Profile</a>
-            <?php if ($_SESSION['user']['role'] === 'musician'): ?>
-                <a href="list_service.php">List a New Service</a>
-            <?php endif; ?>
+        <div class="header-right">
+            <form class="search-box" method="GET" action="">
+                <input type="text" name="username" placeholder="Search for a user" required>
+                <button type="submit">Search</button>
+            </form>
+            <div class="actions">
+                <a href="profile.php">Profile/Login</a>
+                <?php if ($_SESSION['user']['role'] === 'musician'): ?>
+                    <a href="list_service.php">List a New Service</a>
+                <?php endif; ?>
+            </div>
         </div>
     </header>
 
+    <!-- Main content area -->
     <div class="main-wrapper">
         <div class="hero-section">
             <div class="hero-left-content">
