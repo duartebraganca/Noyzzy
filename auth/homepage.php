@@ -4,8 +4,8 @@ $pdo = new PDO('sqlite:../database/database.db');
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
 // Fetch all genres
-$stmt = $pdo->query("SELECT name FROM genres ORDER BY name ASC");
-$genres = $stmt->fetchAll(PDO::FETCH_COLUMN);
+$stmt = $pdo->query("SELECT id, name FROM genres ORDER BY name ASC");
+$genres = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Main query: fetch all services and associated musicians
 $stmt = $pdo->query("
@@ -62,7 +62,9 @@ if (isset($_GET['username'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/styles/homepage.css">
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles/list_service_modal.css?v=1.1">
     <title>Client Homepage</title>
+    <link rel="stylesheet" href="../styles/payment_modal.css">
 </head>
 <body>
     <!-- Header with logo, user search, and actions -->
@@ -76,7 +78,7 @@ if (isset($_GET['username'])) {
             <div class="actions">
                 <a href="profile.php">Profile/Login</a>
                 <?php if ($_SESSION['user']['role'] === 'musician'): ?>
-                    <a href="list_service.php">List a New Service</a>
+                    <button type="button" id="listServiceBtn">List a New Service</button>
                 <?php endif; ?>
             </div>
         </div>
@@ -99,8 +101,8 @@ if (isset($_GET['username'])) {
                                 <select name="genre" id="genre">
                                   <option value="">Any Genre</option>
                                   <?php foreach ($genres as $genre): ?>
-                                    <option value="<?= htmlspecialchars($genre) ?>" <?= isset($_GET['genre']) && $_GET['genre'] === $genre ? 'selected' : '' ?>>
-                                      <?= htmlspecialchars($genre) ?>
+                                    <option value="<?= htmlspecialchars($genre['id']) ?>" <?= isset($_GET['genre']) && $_GET['genre'] === $genre['id'] ? 'selected' : '' ?>>
+                                      <?= htmlspecialchars($genre['name']) ?>
                                     </option>
                                   <?php endforeach; ?>
                                 </select>
@@ -210,9 +212,13 @@ if (isset($_GET['username'])) {
                         }
                         ?>
                         <?php if (!$isAuthor): ?>
-                            <a href="payment_page.php?service_id=<?= htmlspecialchars($service['id']) ?>">
-                                <button type="button">Simulate Payment</button>
-                            </a>
+                            <button type="button" class="simulate-payment-btn" 
+                                    data-service-id="<?= htmlspecialchars($service['id']) ?>"
+                                    data-price-per-hour="<?= htmlspecialchars($customOffer !== false && $customOffer !== null ? $customOffer : $service['price_per_hour']) ?>"
+                                    data-min-duration="<?= htmlspecialchars($service['min_duration_minutes']) ?>"
+                                    data-max-duration="<?= htmlspecialchars($service['max_duration_minutes']) ?>">
+                                Simulate Payment
+                            </button>
                         <?php endif; ?>
                         <span class="payment-status" id="payment-status-<?= htmlspecialchars($service['id']) ?>"></span>
                     </div>
@@ -223,7 +229,99 @@ if (isset($_GET['username'])) {
         </div>
     </div>
 
-    <script src="username_search.js"></script>
-    <script src="payment.js"></script>
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div class="modal-layout">
+                <div class="service-card">
+                    <h3 id="modalServiceTitle"></h3>
+                    <p id="modalMusicianNames"></p>
+                    <p id="modalDescription"></p>
+                    <p>Genre: <span id="modalGenre"></span></p>
+                    <p>Price per hour: $<span id="modalPricePerHour"></span></p>
+                    <p>Average Rating: <span id="modalRating"></span>/5</p>
+                    <p>Min Duration: <span id="modalMinDuration"></span> minutes</p>
+                    <p>Max Duration: <span id="modalMaxDuration"></span> minutes</p>
+                    <div id="modalMedia"></div>
+                </div>
+                <div class="duration-section">
+                    <h3>Select Duration</h3>
+                    <div class="slider-container">
+                        <input type="range" id="durationSlider" min="0" max="0" value="0">
+                        <div class="duration-display">
+                            <span>Duration: </span>
+                            <span id="durationValue">0</span>
+                            <span> minutes</span>
+                        </div>
+                    </div>
+                    <div class="total-price">
+                        <span>Total Price: $</span>
+                        <span id="totalPrice">0.00</span>
+                    </div>
+                    <button id="confirmPayment" class="process-payment-btn">Process Payment</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- List Service Modal -->
+    <div id="listServiceModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <form id="listServiceForm" method="POST" enctype="multipart/form-data" class="service-form">
+                <h1>List a New Service</h1>
+                <input type="hidden" name="service_id" id="service_id">
+                <div class="form-columns">
+                    <div class="form-col">
+                        <label for="title">Service Title:</label>
+                        <input type="text" name="title" id="title" required>
+
+                        <label for="description">Description:</label>
+                        <textarea name="description" id="description" required></textarea>
+
+                        <label for="genre">Music Genre:</label>
+                        <select name="genre_id" id="genre" required>
+                            <option value="">Select a Genre</option>
+                            <?php foreach ($genres as $genre): ?>
+                                <option value="<?= htmlspecialchars($genre['id']) ?>">
+                                    <?= htmlspecialchars($genre['name']) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+
+                        <label for="price_per_hour">Hourly Rate (€):</label>
+                        <input type="number" step="0.01" name="price_per_hour" id="price_per_hour" required>
+                    </div>
+                    <div class="form-col">
+                        <label for="min_duration">Minimum Booking (min):</label>
+                        <input type="number" name="min_duration" id="min_duration" required>
+
+                        <label for="max_duration">Maximum Booking (min):</label>
+                        <input type="number" name="max_duration" id="max_duration" required>
+
+                        <label for="musician_search">Add Other Musicians:</label>
+                        <div style="display: flex; align-items: center;">
+                            <input type="text" id="musician_search" placeholder="Search username...">
+                            <button type="button" id="add_musician_btn">Add</button>
+                        </div>
+                        <ul id="musician_list"></ul>
+                        <input type="hidden" name="mentioned_users" id="mentioned_users">
+
+                        <label for="media">Upload a Sample (Image/Video):</label>
+                        <input type="file" name="media" id="media" accept="image/*,video/*">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit">Publish Service</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../java/username_search.js"></script>
+    <script src="../java/payment.js"></script>
+    <script src="../java/payment_modal.js"></script>
+    <script src="../java/list_service_modal.js"></script>
 </body>
 </html>

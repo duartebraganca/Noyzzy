@@ -59,6 +59,7 @@ $reviews = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <head>
     <meta charset="UTF-8">
     <title><?= htmlspecialchars($service['title']) ?> - Service Details</title>
+    <link rel="stylesheet" href="../styles/list_service_modal.css">
 </head>
 <body>
     <h1><?= htmlspecialchars($service['title']) ?></h1>
@@ -92,14 +93,12 @@ $reviews = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     <!-- Edit and Delete Buttons -->
     <?php if ($isAuthor): ?>
-        <div>
-            <a href="list_service.php?id=<?= htmlspecialchars($serviceId) ?>">
-                <button type="button">Edit Service</button>
-            </a>
+        <div style="display: flex; gap: 10px;">
+            <button type="button" id="listServiceBtn" data-service-id="<?= htmlspecialchars($serviceId) ?>">Edit Service</button>
+            <form method="POST" action="" style="margin: 0;">
+                <button type="submit" name="delete_service" style="color: red;">Delete Service</button>
+            </form>
         </div>
-        <form method="POST" action="">
-            <button type="submit" name="delete_service" style="color: red;">Delete Service</button>
-        </form>
     <?php endif; ?>
 
     <h2>Reviews</h2>
@@ -121,5 +120,65 @@ $reviews = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <?php else: ?>
         <p>No reviews yet.</p>
     <?php endif; ?>
+
+    <!-- List Service Modal -->
+    <div id="listServiceModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <form id="listServiceForm" method="POST" enctype="multipart/form-data" class="service-form">
+                <h1>Edit Service</h1>
+                <input type="hidden" name="service_id" id="service_id">
+                <div class="form-columns">
+                    <div class="form-col">
+                        <label for="title">Service Title:</label>
+                        <input type="text" name="title" id="title" required>
+
+                        <label for="description">Description:</label>
+                        <textarea name="description" id="description" required></textarea>
+
+                        <label for="genre">Music Genre:</label>
+                        <select name="genre_id" id="genre" required>
+                            <option value="">Select a Genre</option>
+                            <?php 
+                            $stmt = $pdo->query("SELECT * FROM genres ORDER BY name");
+                            $genres = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                            foreach ($genres as $genre): 
+                            ?>
+                                <option value="<?= htmlspecialchars($genre['id']) ?>">
+                                    <?= htmlspecialchars($genre['name']) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+
+                        <label for="price_per_hour">Hourly Rate (€):</label>
+                        <input type="number" step="0.01" name="price_per_hour" id="price_per_hour" required>
+                    </div>
+                    <div class="form-col">
+                        <label for="min_duration">Minimum Booking (min):</label>
+                        <input type="number" name="min_duration" id="min_duration" required>
+
+                        <label for="max_duration">Maximum Booking (min):</label>
+                        <input type="number" name="max_duration" id="max_duration" required>
+
+                        <label for="musician_search">Add Other Musicians:</label>
+                        <div style="display: flex; align-items: center;">
+                            <input type="text" id="musician_search" placeholder="Search username...">
+                            <button type="button" id="add_musician_btn">Add</button>
+                        </div>
+                        <ul id="musician_list"></ul>
+                        <input type="hidden" name="mentioned_users" id="mentioned_users">
+
+                        <label for="media">Upload a Sample (Image/Video):</label>
+                        <input type="file" name="media" id="media" accept="image/*,video/*">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit">Update Service</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../java/list_service_modal.js"></script>
 </body>
 </html>
