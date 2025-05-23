@@ -144,60 +144,69 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 }
 ?>
 
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <title><?= $serviceId ? 'Edit Service' : 'List a New Service' ?></title>
+    <link rel="stylesheet" href="/styles/list_service.css">
 </head>
 <body>
-    <h1><?= $serviceId ? 'Edit Service' : 'List a New Service' ?></h1>
-    <form method="POST" enctype="multipart/form-data">
-        <label for="title">Service Title:</label>
-        <input type="text" name="title" id="title" value="<?= htmlspecialchars($service['title'] ?? '') ?>" required><br>
+    <form method="POST" enctype="multipart/form-data" class="service-form">
+  <h1><?= $serviceId ? 'Edit Service' : 'List a New Service' ?></h1>
+  <div class="form-columns">
+    <div class="form-col">
+      <label for="title">Service Title:</label>
+      <input type="text" name="title" id="title" value="<?= htmlspecialchars($service['title'] ?? '') ?>" required>
 
-        <label for="description">Description:</label>
-        <textarea name="description" id="description" required><?= htmlspecialchars($service['description'] ?? '') ?></textarea><br>
+      <label for="description">Description:</label>
+      <textarea name="description" id="description" required><?= htmlspecialchars($service['description'] ?? '') ?></textarea>
 
-        <label for="genre">Music Genre:</label>
-        <select name="genre_id" id="genre" required>
-            <option value="">Select a Genre</option>
-            <?php foreach ($genres as $genre): ?>
-                <option value="<?= htmlspecialchars($genre['id']) ?>" <?= isset($service['genre_id']) && $service['genre_id'] == $genre['id'] ? 'selected' : '' ?>>
-                    <?= htmlspecialchars($genre['name']) ?>
-                </option>
-            <?php endforeach; ?>
-        </select><br>
+      <label for="genre">Music Genre:</label>
+      <select name="genre_id" id="genre" required>
+        <option value="">Select a Genre</option>
+        <?php foreach ($genres as $genre): ?>
+          <option value="<?= htmlspecialchars($genre['id']) ?>" <?= isset($service['genre_id']) && $service['genre_id'] == $genre['id'] ? 'selected' : '' ?>>
+            <?= htmlspecialchars($genre['name']) ?>
+          </option>
+        <?php endforeach; ?>
+      </select>
 
-        <label for="price_per_hour">Hourly Rate (€):</label>
-        <input type="number" step="0.01" name="price_per_hour" id="price_per_hour" value="<?= htmlspecialchars($service['price_per_hour'] ?? '') ?>" required><br>
+      <label for="price_per_hour">Hourly Rate (€):</label>
+      <input type="number" step="0.01" name="price_per_hour" id="price_per_hour" value="<?= htmlspecialchars($service['price_per_hour'] ?? '') ?>" required>
+    </div>
+    <div class="form-col">
+      <label for="min_duration">Minimum Booking (min):</label>
+      <input type="number" name="min_duration" id="min_duration" value="<?= htmlspecialchars($service['min_duration_minutes'] ?? '') ?>" required>
 
-        <label for="min_duration">Minimum Booking (min):</label>
-        <input type="number" name="min_duration" id="min_duration" value="<?= htmlspecialchars($service['min_duration_minutes'] ?? '') ?>" required><br>
+      <label for="max_duration">Maximum Booking (min):</label>
+      <input type="number" name="max_duration" id="max_duration" value="<?= htmlspecialchars($service['max_duration_minutes'] ?? '') ?>" required>
 
-        <label for="max_duration">Maximum Booking (min):</label>
-        <input type="number" name="max_duration" id="max_duration" value="<?= htmlspecialchars($service['max_duration_minutes'] ?? '') ?>" required><br>
-
-        <label for="musician_search">Add Other Musicians:</label>
+      <label for="musician_search">Add Other Musicians:</label>
+      <div style="display: flex; align-items: center;">
         <input type="text" id="musician_search" placeholder="Search username...">
         <button type="button" id="add_musician_btn">Add</button>
-        <ul id="musician_list"></ul>
-        <input type="hidden" name="mentioned_users" id="mentioned_users" value="<?= htmlspecialchars($service['musician_usernames'] ?? '') ?>"><br>
+      </div>
+      <ul id="musician_list"></ul>
+      <input type="hidden" name="mentioned_users" id="mentioned_users" value="<?= htmlspecialchars($service['musician_usernames'] ?? '') ?>">
 
-        <label for="media">Upload a Sample (Image/Video):</label>
-        <input type="file" name="media" id="media" accept="image/*,video/*"><br>
+      <label for="media">Upload a Sample (Image/Video):</label>
+      <input type="file" name="media" id="media" accept="image/*,video/*">
+    </div>
+  </div>
+  <div class="form-actions">
+    <button type="submit"><?= $serviceId ? 'Update Service' : 'Publish Service' ?></button>
+  <button type="button" onclick="window.location.href='homepage.php'">Home Page</button>
+  </div>
+</form>
 
-        <button type="submit"><?= $serviceId ? 'Update Service' : 'Publish Service' ?></button>
-    </form>
-    <div>
-        <a href="homepage.php">
-            <button type="button">Home Page</button>
-        </a>
-    </div>   
+    <!-- Initial mentioned users to pass to JS -->
     <script>
-        // Pass initial mentioned usernames from PHP to JS
         window.initialMentionedUsernames = <?= json_encode(array_filter(explode(',', $service['musician_usernames'] ?? ''))) ?>;
     </script>
     <script src="musician_search.js"></script>
 </body>
 </html>
+
