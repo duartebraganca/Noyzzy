@@ -149,6 +149,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_genre'])) {
     }
 }
 
+// Handle becoming a musician
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['become_musician'])) {
+    try {
+        $pdo->beginTransaction();
+        
+        // Update user role to musician
+        $stmt = $pdo->prepare("UPDATE users SET role = 'musician' WHERE id = ?");
+        $stmt->execute([$userId]);
+        
+        // Create empty musician profile
+        $stmt = $pdo->prepare("INSERT INTO musician_profiles (user_id, bio, location, genres, instruments) VALUES (?, '', '', '[]', '[]')");
+        $stmt->execute([$userId]);
+        
+        $pdo->commit();
+        
+        // Update session data
+        $_SESSION['user']['role'] = 'musician';
+        
+        header("Location: edit_profile.php?success=became_musician");
+        exit();
+    } catch (Exception $e) {
+        $pdo->rollBack();
+        echo "<p>Error: " . htmlspecialchars($e->getMessage()) . "</p>";
+    }
+}
+
 $stmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");
 $stmt->execute([$userId]);
 $user = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -257,6 +283,12 @@ if ($user['role'] === 'musician') {
         <?php if ($_SESSION['user']['role'] === 'admin' && $user['role'] !== 'admin'): ?>
             <form method="POST" action="">
                 <button type="submit" name="promote_to_admin" class="admin-button">Promote to Admin</button>
+            </form>
+        <?php endif; ?>
+
+        <?php if ($user['role'] === 'client' && $userId === $_SESSION['user']['id']): ?>
+            <form method="POST" action="profile.php" style="display: inline;">
+                <button type="submit" name="become_musician" class="become-musician-btn">Become a Musician</button>
             </form>
         <?php endif; ?>
 

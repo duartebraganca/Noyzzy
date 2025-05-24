@@ -143,7 +143,7 @@ if ($_SERVER["REQUEST_METHOD"] == "GET") {
                         <p>Min Duration: <?= htmlspecialchars($service['min_duration_minutes']) ?> min</p>
                         <p>Max Duration: <?= htmlspecialchars($service['max_duration_minutes']) ?> min</p>
                         <?php if (!empty($service['media_path'])): ?>
-                            <img src="<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
+                            <img src="../<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
                         <?php endif; ?>
                         <?php
                         if ($isAuthor) {
