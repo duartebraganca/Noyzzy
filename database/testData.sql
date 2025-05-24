@@ -46,15 +46,6 @@ INSERT INTO bookings (service_id, client_id, event_date, location, status, creat
 (4, 2, '2025-08-10 17:00:00', 'Coimbra - Palácio da Música', 'cancelled', CURRENT_TIMESTAMP),
 (7, 6, '2025-08-20 19:00:00', 'Sintra - Pousada Real', 'pending', CURRENT_TIMESTAMP);
 
--- REVIEWS
-INSERT INTO reviews (service_id, client_id, rating, comment, created_at) VALUES
-(1, 2, 5, 'Ana foi fantástica! Pontual, simpática e com uma voz incrível.', CURRENT_TIMESTAMP),
-(2, 4, 5, 'Emocionante e perfeito para o nosso casamento.', CURRENT_TIMESTAMP),
-(3, 4, 3, 'Boa performance, mas começou com atraso.', CURRENT_TIMESTAMP),
-(4, 2, 5, 'Elisa é uma violinista excepcional! Todos adoraram.', CURRENT_TIMESTAMP),
-(5, 6, 4, 'A banda animou a festa, ótimo repertório!', CURRENT_TIMESTAMP),
-(6, 2, 4, 'Ótimo set de covers, mas poderia ter mais variedade.', CURRENT_TIMESTAMP);
-
 -- GENRES
 INSERT INTO genres (name) VALUES 
 ('Pop'), 

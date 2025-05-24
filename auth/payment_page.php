@@ -41,10 +41,41 @@ $hours = $duration / 60;
 $totalPrice = $service['price_per_hour'] * $hours;
 
 // Handle payment submission
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Still need to see if it makes sense to implement the payment logic
-    header("Location: homepage.php?success=payment_done");
-    exit();
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_payment'])) {
+    try {
+        $pdo->beginTransaction();
+
+        // Get the service details
+        $stmt = $pdo->prepare("SELECT * FROM services WHERE id = ?");
+        $stmt->execute([$serviceId]);
+        $service = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$service) {
+            throw new Exception("Service not found");
+        }
+
+        // Calculate total price
+        $duration = $_POST['duration'];
+        $totalPrice = ($duration / 60) * $service['price_per_hour'];
+
+        // Insert into purchases table
+        $stmt = $pdo->prepare("
+            INSERT INTO purchases (service_id, client_id, status, purchase_date)
+            VALUES (?, ?, 'pending', datetime('now'))
+        ");
+        $stmt->execute([$serviceId, $_SESSION['user']['id']]);
+
+        // Mark service as unavailable
+        $stmt = $pdo->prepare("UPDATE services SET available = FALSE WHERE id = ?");
+        $stmt->execute([$serviceId]);
+
+        $pdo->commit();
+        header("Location: homepage.php?success=payment_successful");
+        exit();
+    } catch (Exception $e) {
+        $pdo->rollBack();
+        $error = "Payment failed: " . $e->getMessage();
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -59,6 +90,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="service-form">
         <h1>Payment Details</h1>
         
+        <?php if (isset($error)): ?>
+            <div class="error-message" style="color: red; text-align: center; margin-bottom: 20px;">
+                <?= htmlspecialchars($error) ?>
+            </div>
+        <?php endif; ?>
+
         <div class="form-columns">
             <!-- Service Details Section -->
             <div class="form-col">
@@ -107,29 +144,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <!-- Billing Details Section -->
             <div class="form-col">
-                <h2>Billing Information</h2>
-                <div>
-                    <label for="card_number">Card Number:</label>
-                    <input type="text" id="card_number" name="card_number" required maxlength="19" placeholder="1234 5678 9012 3456">
-                </div>
+                <h2>Payment Information</h2>
+                <form id="paymentForm" method="POST" action="">
+                    <input type="hidden" name="service_id" value="<?= htmlspecialchars($serviceId) ?>">
+                    <input type="hidden" name="duration" value="<?= htmlspecialchars($duration) ?>">
+                    <input type="hidden" name="total_price" value="<?= htmlspecialchars($totalPrice) ?>">
 
-                <div>
-                    <label for="exp_date">Expiration Date:</label>
-                    <input type="text" id="exp_date" name="exp_date" required maxlength="5" placeholder="MM/YY">
-                </div>
+                    <div class="form-group">
+                        <label for="card_number">Card Number:</label>
+                        <input type="text" id="card_number" name="card_number" required maxlength="19" placeholder="1234 5678 9012 3456" pattern="[0-9\s]{19}" title="Please enter a valid 16-digit card number">
+                    </div>
 
-                <div>
-                    <label for="cvv">CVV:</label>
-                    <input type="text" id="cvv" name="cvv" required maxlength="4" placeholder="123">
-                </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="expiry_date">Expiry Date:</label>
+                            <input type="text" id="expiry_date" name="expiry_date" required maxlength="5" placeholder="MM/YY" pattern="(0[1-9]|1[0-2])\/([0-9]{2})" title="Please enter a valid expiry date (MM/YY)">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cvv">CVV:</label>
+                            <input type="text" id="cvv" name="cvv" required maxlength="3" placeholder="123" pattern="[0-9]{3,4}" title="Please enter a valid 3 or 4 digit CVV">
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" name="confirm_payment">Complete Payment</button>
+                        <a href="homepage.php">
+                            <button type="button">Cancel</button>
+                        </a>
+                    </div>
+                </form>
             </div>
-        </div>
-
-        <div class="form-actions">
-            <button type="submit">Complete Payment</button>
-            <a href="homepage.php">
-                <button type="button">Back to Home Page</button>
-            </a>
         </div>
     </div>
 
@@ -147,8 +192,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             e.target.value = formattedValue;
         });
 
-        // Format expiration date
-        document.getElementById('exp_date').addEventListener('input', function(e) {
+        // Format expiry date
+        document.getElementById('expiry_date').addEventListener('input', function(e) {
             let value = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
             if(value.length >= 2) {
                 value = value.substring(0,2) + '/' + value.substring(2);
@@ -159,6 +204,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Only allow numbers in CVV
         document.getElementById('cvv').addEventListener('input', function(e) {
             e.target.value = e.target.value.replace(/[^0-9]/gi, '');
+        });
+
+        // Form validation
+        document.getElementById('paymentForm').addEventListener('submit', function(e) {
+            const requiredFields = this.querySelectorAll('[required]');
+            let isValid = true;
+
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    isValid = false;
+                    field.style.borderColor = 'red';
+                } else {
+                    field.style.borderColor = '';
+                }
+            });
+
+            if (!isValid) {
+                e.preventDefault();
+                alert('Please fill in all required fields');
+            }
+        });
+
+        // Clear red border when user starts typing
+        document.querySelectorAll('input, select').forEach(field => {
+            field.addEventListener('input', function() {
+                this.style.borderColor = '';
+            });
         });
     </script>
 </body>

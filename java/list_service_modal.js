@@ -63,39 +63,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Handle form submission
     if (form) {
         form.onsubmit = function(e) {
-            e.preventDefault();
-            
-            // Create FormData object
-            const formData = new FormData(form);
-            
-            // Send the form data
-            fetch('process_service.php', {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => {
-                if (response.redirected) {
-                    // If the response is a redirect, follow it
-                    window.location.href = response.url;
-                } else {
-                    // Otherwise, get the text response
-                    return response.text();
-                }
-            })
-            .then(data => {
-                if (data) {
-                    // If we got text data, check if it contains success message
-                    if (data.includes('success=service_created') || data.includes('success=service_updated')) {
-                        window.location.reload();
-                    } else {
-                        alert('Error processing service. Please try again.');
-                    }
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('Error processing service. Please try again.');
-            });
+            // Don't prevent default form submission
+            // Just update the mentioned users before submitting
+            updateMentionedUsers();
         }
     }
 

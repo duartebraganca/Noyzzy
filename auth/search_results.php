@@ -25,20 +25,29 @@ if ($_SERVER["REQUEST_METHOD"] == "GET") {
             s.min_duration_minutes,
             s.max_duration_minutes,
             s.media_path, 
-            AVG(r.rating) AS avg_rating,
-            COALESCE(GROUP_CONCAT(u.name || ' (' || u.username || ')', ', '), '—') AS musician_names,
-            GROUP_CONCAT(u.id) AS musician_ids
+            s.average_rating AS avg_rating,
+            -- Subquery for musician names
+            COALESCE((
+                SELECT GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ')
+                FROM service_musicians sm
+                JOIN users u ON sm.musician_id = u.id
+                WHERE sm.service_id = s.id
+            ), '—') AS musician_names,
+            -- Subquery for musician ids
+            (
+                SELECT GROUP_CONCAT(u.id, ',')
+                FROM service_musicians sm
+                JOIN users u ON sm.musician_id = u.id
+                WHERE sm.service_id = s.id
+            ) AS musician_ids
         FROM services s
-        LEFT JOIN service_musicians sm ON s.id = sm.service_id
-        LEFT JOIN users u ON sm.musician_id = u.id
-        LEFT JOIN reviews r ON s.id = r.service_id
         LEFT JOIN genres g ON s.genre_id = g.id
-        WHERE 1=1
+        WHERE s.available = TRUE
     ";
     $params = [];
 
     if (!empty($genre)) {
-        $query .= " AND g.name = ?";
+        $query .= " AND s.genre_id = ?";
         $params[] = $genre;
     }
     if (!is_null($maxPrice)) {
@@ -50,11 +59,11 @@ if ($_SERVER["REQUEST_METHOD"] == "GET") {
         $params[] = $minDuration;
     }
     if (!is_null($minRating)) {
-        $query .= " AND r.rating >= ?";
+        $query .= " AND s.average_rating >= ?";
         $params[] = $minRating;
     }
 
-    $query .= " GROUP BY s.id ORDER BY avg_rating DESC, s.created_at DESC";
+    $query .= " ORDER BY avg_rating DESC, s.created_at DESC";
     $stmt = $pdo->prepare($query);
     $stmt->execute($params);
     $searchResults = $stmt->fetchAll(PDO::FETCH_ASSOC);

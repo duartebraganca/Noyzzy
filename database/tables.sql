@@ -7,6 +7,7 @@ DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS genres;
 DROP TABLE IF EXISTS messages;
 DROP TABLE IF EXISTS custom_offers;
+DROP TABLE IF EXISTS purchases;
 
 CREATE TABLE users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -16,7 +17,8 @@ CREATE TABLE users (
     password_hash TEXT NOT NULL,
     role TEXT CHECK(role IN ('musician', 'client', 'admin')) NOT NULL DEFAULT 'client',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    profile_picture TEXT DEFAULT 'https://img.freepik.com/premium-vector/social-media-logo_1305298-29989.jpg?semt=ais_hybrid&w=740'
+    profile_picture TEXT DEFAULT 'https://img.freepik.com/premium-vector/social-media-logo_1305298-29989.jpg?semt=ais_hybrid&w=740',
+    rating DECIMAL(3,1) DEFAULT 0.0
 );
 
 CREATE TABLE musician_profiles (
@@ -43,7 +45,8 @@ CREATE TABLE services (
     price_per_hour NUMERIC(10, 2),
     available BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    media_path TEXT DEFAULT null
+    media_path TEXT DEFAULT null,
+    average_rating REAL DEFAULT 0
 );
 
 CREATE TABLE service_musicians (
@@ -53,7 +56,7 @@ CREATE TABLE service_musicians (
 );
 
 CREATE TABLE bookings (
-    id SERIAL PRIMARY KEY,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
     service_id INT REFERENCES services(id) ON DELETE CASCADE,
     client_id INT REFERENCES users(id) ON DELETE SET NULL,
     event_date TIMESTAMP NOT NULL,
@@ -63,7 +66,7 @@ CREATE TABLE bookings (
 );
 
 CREATE TABLE reviews (
-    id SERIAL PRIMARY KEY,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
     service_id INT REFERENCES services(id) ON DELETE CASCADE,
     client_id INT REFERENCES users(id) ON DELETE SET NULL,
     rating INT CHECK (rating BETWEEN 1 AND 5),
@@ -88,4 +91,14 @@ CREATE TABLE custom_offers (
     offer_amount NUMERIC(10, 2) NOT NULL,
     status TEXT CHECK(status IN ('pending', 'accepted', 'declined')) DEFAULT 'pending',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE purchases (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    service_id INTEGER NOT NULL REFERENCES services(id) ON DELETE CASCADE,
+    client_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    purchase_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status TEXT CHECK(status IN ('pending', 'completed')) DEFAULT 'pending',
+    FOREIGN KEY (service_id) REFERENCES services(id),
+    FOREIGN KEY (client_id) REFERENCES users(id)
 );

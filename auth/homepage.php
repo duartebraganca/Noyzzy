@@ -18,15 +18,24 @@ $stmt = $pdo->query("
         s.min_duration_minutes,
         s.max_duration_minutes,
         s.media_path, 
-        AVG(r.rating) AS avg_rating,
-        COALESCE(GROUP_CONCAT(u.name || ' (' || u.username || ')', ', '), '—') AS musician_names,
-        GROUP_CONCAT(u.id) AS musician_ids
+        s.average_rating AS avg_rating,
+        -- Subquery for musician names
+        COALESCE((
+            SELECT GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ')
+            FROM service_musicians sm
+            JOIN users u ON sm.musician_id = u.id
+            WHERE sm.service_id = s.id
+        ), '—') AS musician_names,
+        -- Subquery for musician ids
+        (
+            SELECT GROUP_CONCAT(u.id, ',')
+            FROM service_musicians sm
+            JOIN users u ON sm.musician_id = u.id
+            WHERE sm.service_id = s.id
+        ) AS musician_ids
     FROM services s
-    LEFT JOIN service_musicians sm ON s.id = sm.service_id
-    LEFT JOIN users u ON sm.musician_id = u.id
-    LEFT JOIN reviews r ON s.id = r.service_id
     LEFT JOIN genres g ON s.genre_id = g.id
-    GROUP BY s.id
+    WHERE s.available = TRUE
     ORDER BY s.created_at DESC
 ");
 $allServices = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -157,8 +166,19 @@ if (isset($_GET['username'])) {
         <!-- Add this to your HTML where you want the search form -->
 
         <!-- Success message -->
-        <?php if (isset($_GET['success']) && $_GET['success'] === 'service_created'): ?>
-            <p style="color: green; text-align:center;"><strong>Service successfully created!</strong></p>
+        <?php if (isset($_GET['success'])): ?>
+            <?php if ($_GET['success'] === 'service_created'): ?>
+                <p style="color: green; text-align:center;"><strong>Service successfully created!</strong></p>
+            <?php elseif ($_GET['success'] === 'payment_successful'): ?>
+                <p style="color: green; text-align:center;"><strong>Payment successful! The service has been added to your profile.</strong></p>
+            <?php endif; ?>
+        <?php endif; ?>
+
+        <!-- Error message -->
+        <?php if (isset($_GET['error'])): ?>
+            <p style="color: red; text-align:center; background-color: #ffebee; padding: 10px; border-radius: 5px; margin: 10px 0;">
+                <strong>Error:</strong> <?= htmlspecialchars($_GET['error']) ?>
+            </p>
         <?php endif; ?>
 
         <!-- All Services Section -->
@@ -200,11 +220,18 @@ if (isset($_GET['username'])) {
                             }
                         ?>
                         <p>Price per Hour: €<?= htmlspecialchars($customOffer !== false && $customOffer !== null ? $customOffer : $service['price_per_hour']) ?></p>
-                        <p>Average Rating: <?= htmlspecialchars(number_format($service['avg_rating'], 1)) ?>/5</p>
+                        <p>
+                          Average Rating: 
+                          <?php if ($service['avg_rating'] === null): ?>
+                              No Reviews
+                          <?php else: ?>
+                              <?= htmlspecialchars(number_format($service['avg_rating'], 1)) ?>/5
+                          <?php endif; ?>
+                        </p>
                         <p>Min Duration: <?= htmlspecialchars($service['min_duration_minutes']) ?> min</p>
                         <p>Max Duration: <?= htmlspecialchars($service['max_duration_minutes']) ?> min</p>
                         <?php if (!empty($service['media_path'])): ?>
-                            <img src="<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
+                            <img src="../<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
                         <?php endif; ?>
                         <?php
                         if ($isAuthor) {
@@ -239,7 +266,7 @@ if (isset($_GET['username'])) {
                     <p id="modalMusicianNames"></p>
                     <p id="modalDescription"></p>
                     <p>Genre: <span id="modalGenre"></span></p>
-                    <p>Price per hour: $<span id="modalPricePerHour"></span></p>
+                    <p>Price per hour: €<span id="modalPricePerHour"></span></p>
                     <p>Average Rating: <span id="modalRating"></span>/5</p>
                     <p>Min Duration: <span id="modalMinDuration"></span> minutes</p>
                     <p>Max Duration: <span id="modalMaxDuration"></span> minutes</p>
@@ -256,20 +283,74 @@ if (isset($_GET['username'])) {
                         </div>
                     </div>
                     <div class="total-price">
-                        <span>Total Price: $</span>
+                        <span>Total Price: €</span>
                         <span id="totalPrice">0.00</span>
                     </div>
-                    <button id="confirmPayment" class="process-payment-btn">Process Payment</button>
+                    <form id="paymentForm" action="payment_page.php" method="GET">
+                        <input type="hidden" id="modalServiceId" name="service_id">
+                        <input type="hidden" id="modalDuration" name="duration">
+                        <button type="submit" id="proceedToCheckout" class="checkout-btn">Proceed to Checkout</button>
+                    </form>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- Search Results Section -->
+    <?php if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])): ?>
+        <h2 style="text-align:center;">Search Results</h2>
+        <div class="services-container">
+            <?php if (!empty($searchResults)): ?>
+                <?php foreach ($searchResults as $service): ?>
+                    <div class="service-card">
+                        <h3>
+                            <a href="service.php?id=<?= htmlspecialchars($service['id']) ?>">
+                                <?= htmlspecialchars($service['title']) ?>
+                            </a>
+                        </h3>
+                        <?php
+                        $names = explode(', ', $service['musician_names']);
+                        $ids = explode(',', $service['musician_ids']);
+                        $musicians = [];
+                        for ($i = 0; $i < count($names); $i++) {
+                            if (isset($ids[$i]) && trim($names[$i]) !== '—') {
+                                if ($_SESSION['user']['id'] != $ids[$i]) {
+                                    $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . htmlspecialchars($names[$i]) . '</a>'
+                                        . ' <a href="chat.php?user_id=' . htmlspecialchars($ids[$i]) . '&service_id=' . htmlspecialchars($service['id']) . '"><button type="button">Chat</button></a>';
+                                } else {
+                                    $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . htmlspecialchars($names[$i]) . '</a>';
+                                }
+                            }
+                        }
+                        ?>
+                        <p><strong>Musicians:</strong> <?= $musicians ? implode(', ', $musicians) : '—' ?></p>
+                        <p><?= htmlspecialchars($service['description']) ?></p>
+                        <p>Genre: <?= htmlspecialchars($service['genre']) ?></p>
+                        <p>Price per Hour: €<?= htmlspecialchars($service['price_per_hour']) ?></p>
+                        <p>
+                            Average Rating: 
+                            <?php if ($service['avg_rating'] === null): ?>
+                                No Reviews
+                            <?php else: ?>
+                                <?= htmlspecialchars(number_format($service['avg_rating'], 1)) ?>/5
+                            <?php endif; ?>
+                        </p>
+                        <p>Min Duration: <?= htmlspecialchars($service['min_duration_minutes']) ?> min</p>
+                        <p>Max Duration: <?= htmlspecialchars($service['max_duration_minutes']) ?> min</p>
+                        <?php if (!empty($service['media_path'])): ?>
+                            <img src="../<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
+                        <?php endif; ?>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
+
     <!-- List Service Modal -->
     <div id="listServiceModal" class="modal">
         <div class="modal-content">
             <span class="close">&times;</span>
-            <form id="listServiceForm" method="POST" enctype="multipart/form-data" class="service-form">
+            <form id="listServiceForm" method="POST" action="process_service.php" enctype="multipart/form-data" class="service-form">
                 <h1>List a New Service</h1>
                 <input type="hidden" name="service_id" id="service_id">
                 <div class="form-columns">
@@ -291,14 +372,14 @@ if (isset($_GET['username'])) {
                         </select>
 
                         <label for="price_per_hour">Hourly Rate (€):</label>
-                        <input type="number" step="0.01" name="price_per_hour" id="price_per_hour" required>
+                        <input type="number" step="0.01" min="1" name="price_per_hour" id="price_per_hour" required>
                     </div>
                     <div class="form-col">
                         <label for="min_duration">Minimum Booking (min):</label>
-                        <input type="number" name="min_duration" id="min_duration" required>
+                        <input type="number" name="min_duration_minutes" id="min_duration" min="1" required>
 
                         <label for="max_duration">Maximum Booking (min):</label>
-                        <input type="number" name="max_duration" id="max_duration" required>
+                        <input type="number" name="max_duration_minutes" id="max_duration" min="1" required>
 
                         <label for="musician_search">Add Other Musicians:</label>
                         <div style="display: flex; align-items: center;">

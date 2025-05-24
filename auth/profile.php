@@ -20,7 +20,8 @@ if (!$userId) {
     // handle error
 }
 
-$userId = $_GET['id'] ?? $_SESSION['user']['id']; 
+$userId = $_GET['id'] ?? $_SESSION['user']['id'];
+$activeTab = $_GET['tab'] ?? 'ongoing';
 
     // Promote to Admin 
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['promote_to_admin']) && $_SESSION['user']['role'] === 'admin' && $_SESSION['user']['id'] !== $userId) {
@@ -61,21 +62,78 @@ if ($user['role'] === 'musician') {
     $musicianProfile = $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
-// Fetch services where user is a listed musician
-$serviceStmt = $pdo->prepare("
-    SELECT 
-        s.id, 
-        s.title, 
-        g.name AS genre, 
-        s.created_at
-    FROM services s
-    JOIN service_musicians sm ON sm.service_id = s.id
-    LEFT JOIN genres g ON s.genre_id = g.id
-    WHERE sm.musician_id = ?
-    ORDER BY s.created_at DESC
-");
-$serviceStmt->execute([$userId]);
-$services = $serviceStmt->fetchAll(PDO::FETCH_ASSOC);
+// Fetch services based on the active tab
+$services = [];
+if ($user['role'] === 'musician') {
+    switch ($activeTab) {
+        case 'ongoing':
+            $stmt = $pdo->prepare("
+                SELECT s.*, g.name as genre_name,
+                    GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ') AS musician_names,
+                    (SELECT COUNT(*) FROM purchases p WHERE p.service_id = s.id) as total_purchases,
+                    (SELECT COUNT(*) FROM purchases p WHERE p.service_id = s.id AND p.status = 'completed') as completed_purchases,
+                    (SELECT COUNT(*) FROM purchases p WHERE p.service_id = s.id AND p.status = 'pending') as pending_purchases
+                FROM services s
+                LEFT JOIN genres g ON s.genre_id = g.id
+                LEFT JOIN service_musicians sm ON s.id = sm.service_id
+                LEFT JOIN users u ON sm.musician_id = u.id
+                WHERE sm.musician_id = ? AND s.available = TRUE
+                GROUP BY s.id
+                ORDER BY s.created_at DESC
+            ");
+            break;
+        case 'finished':
+            $stmt = $pdo->prepare("
+                SELECT s.*, g.name as genre_name,
+                    GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ') AS musician_names,
+                    (SELECT COUNT(*) FROM purchases p WHERE p.service_id = s.id) as total_purchases,
+                    (SELECT COUNT(*) FROM purchases p WHERE p.service_id = s.id AND p.status = 'completed') as completed_purchases,
+                    (SELECT COUNT(*) FROM purchases p WHERE p.service_id = s.id AND p.status = 'pending') as pending_purchases
+                FROM services s
+                LEFT JOIN genres g ON s.genre_id = g.id
+                LEFT JOIN service_musicians sm ON s.id = sm.service_id
+                LEFT JOIN users u ON sm.musician_id = u.id
+                WHERE sm.musician_id = ? AND s.available = FALSE
+                GROUP BY s.id
+                ORDER BY s.created_at DESC
+            ");
+            break;
+        case 'purchased':
+            $stmt = $pdo->prepare("
+                SELECT s.*, g.name as genre_name,
+                    GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ') AS musician_names,
+                    p.purchase_date, p.status as purchase_status
+                FROM purchases p
+                JOIN services s ON p.service_id = s.id
+                LEFT JOIN genres g ON s.genre_id = g.id
+                LEFT JOIN service_musicians sm ON s.id = sm.service_id
+                LEFT JOIN users u ON sm.musician_id = u.id
+                WHERE p.client_id = ?
+                GROUP BY s.id
+                ORDER BY p.purchase_date DESC
+            ");
+            break;
+    }
+    $stmt->execute([$userId]);
+    $services = $stmt->fetchAll(PDO::FETCH_ASSOC);
+} else {
+    // For clients, show purchased services
+    $stmt = $pdo->prepare("
+        SELECT s.*, g.name as genre_name,
+            GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ') AS musician_names,
+            p.purchase_date, p.status as purchase_status
+        FROM purchases p
+        JOIN services s ON p.service_id = s.id
+        LEFT JOIN genres g ON s.genre_id = g.id
+        LEFT JOIN service_musicians sm ON s.id = sm.service_id
+        LEFT JOIN users u ON sm.musician_id = u.id
+        WHERE p.client_id = ?
+        GROUP BY s.id
+        ORDER BY p.purchase_date DESC
+    ");
+    $stmt->execute([$userId]);
+    $services = $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -83,6 +141,7 @@ $services = $serviceStmt->fetchAll(PDO::FETCH_ASSOC);
     <meta charset="UTF-8">
     <title><?= htmlspecialchars($user['name']) ?>'s Profile</title>
     <link rel="stylesheet" href="../styles/profile.css">
+
 </head>
 <body>
     <h1><?= htmlspecialchars($user['name']) ?> (<?= htmlspecialchars($user['username']) ?>)</h1>
@@ -102,6 +161,15 @@ $services = $serviceStmt->fetchAll(PDO::FETCH_ASSOC);
         <p><strong>Email:</strong> <?= htmlspecialchars($user['email']) ?></p>
         <p><strong>Account Created:</strong> <?= htmlspecialchars($user['created_at']) ?></p>
         <p><strong>Role:</strong> <?= htmlspecialchars($user['role']) ?></p>
+        <?php if ($user['role'] === 'musician'): ?>
+            <p><strong>Rating:</strong> 
+                <?php if ($user['rating'] > 0): ?>
+                    <?= number_format($user['rating'], 1) ?>/5.0
+                <?php else: ?>
+                    No ratings yet
+                <?php endif; ?>
+            </p>
+        <?php endif; ?>
     </div>
 
     <?php if ($_SESSION['user']['id'] != $user['id']): ?>
@@ -156,20 +224,68 @@ $services = $serviceStmt->fetchAll(PDO::FETCH_ASSOC);
         </p>
     <?php endif; ?>
 
-    <?php if (!empty($services)): ?>
-        <h2>Listed Services</h2>
-        <ul>
+    <?php if ($user['role'] === 'musician'): ?>
+        <div class="tab-buttons">
+            <a href="?id=<?= $userId ?>&tab=ongoing" class="tab-button <?= $activeTab === 'ongoing' ? 'active' : '' ?>">
+                Active Services
+            </a>
+            <a href="?id=<?= $userId ?>&tab=finished" class="tab-button <?= $activeTab === 'finished' ? 'active' : '' ?>">
+                Finished Services
+            </a>
+            <a href="?id=<?= $userId ?>&tab=purchased" class="tab-button <?= $activeTab === 'purchased' ? 'active' : '' ?>">
+                Purchased Events
+            </a>
+        </div>
+    <?php else: ?>
+        <div class="tab-buttons">
+            <a href="?id=<?= $userId ?>&tab=purchased" class="tab-button active">
+                Purchased Events
+            </a>
+        </div>
+    <?php endif; ?>
+
+    <div class="services-list">
+        <?php if (!empty($services)): ?>
             <?php foreach ($services as $service): ?>
-                <li>
-                    <strong>
+                <div class="service-card">
+                    <h3>
                         <a href="service.php?id=<?= htmlspecialchars($service['id']) ?>">
                             <?= htmlspecialchars($service['title']) ?>
                         </a>
-                    </strong>
-                    (<?= htmlspecialchars($service['genre']) ?>) — <?= htmlspecialchars($service['created_at']) ?>
-                </li>
+                    </h3>
+                    <p><?= htmlspecialchars($service['description']) ?></p>
+                    <p>Genre: <?= htmlspecialchars($service['genre_name']) ?></p>
+                    <p>Price: €<?= htmlspecialchars($service['price_per_hour']) ?>/hour</p>
+                    <?php if ($user['role'] === 'musician' && $activeTab === 'purchased'): ?>
+                        <p>Purchase Date: <?= htmlspecialchars($service['purchase_date']) ?></p>
+                        <p>Status: 
+                            <span style="color: <?= $service['purchase_status'] === 'completed' ? 'green' : 'orange' ?>">
+                                <?= htmlspecialchars($service['purchase_status']) ?>
+                            </span>
+                        </p>
+                    <?php elseif ($user['role'] === 'client'): ?>
+                        <p>Status: 
+                            <span style="color: <?= $service['purchase_status'] === 'completed' ? 'green' : 'orange' ?>">
+                                <?= htmlspecialchars($service['purchase_status']) ?>
+                            </span>
+                        </p>
+                        <p>Purchase Date: <?= htmlspecialchars($service['purchase_date']) ?></p>
+                    <?php else: ?>
+                        <p>Status: 
+                            <?php if ($service['total_purchases'] > 0): ?>
+                                <span style="color: <?= $service['completed_purchases'] > 0 ? 'green' : 'orange' ?>">
+                                    <?= $service['completed_purchases'] > 0 ? 'Completed' : 'Pending' ?>
+                                </span>
+                            <?php else: ?>
+                                <span style="color: gray">No purchases yet</span>
+                            <?php endif; ?>
+                        </p>
+                    <?php endif; ?>
+                </div>
             <?php endforeach; ?>
-        </ul>
-    <?php endif; ?>
+        <?php else: ?>
+            <p>No events found.</p>
+        <?php endif; ?>
+    </div>
 </body>
 </html>
