@@ -168,6 +168,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mark_completed']) && 
     header("Location: service.php?id=" . urlencode($serviceId));
     exit();
 }
+
 ?>
 
 <!DOCTYPE html>
@@ -355,6 +356,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mark_completed']) && 
 
         if ($purchase && $purchase['status'] === 'completed'): 
     ?>
+
         <h2><?= $userReview ? 'Edit Your Review' : 'Write a Review' ?></h2>
         <?php if (!empty($reviewError)): ?>
             <p style="color:red;"><?= htmlspecialchars($reviewError) ?></p>
@@ -369,5 +371,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mark_completed']) && 
         </form>
     <?php endif; ?>
     <?php } ?>
+
 </body>
 </html>

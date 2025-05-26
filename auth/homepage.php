@@ -19,6 +19,7 @@ $stmt = $pdo->query("
         s.max_duration_minutes,
         s.media_path, 
         s.average_rating AS avg_rating,
+
         -- Subquery for musician names
         COALESCE((
             SELECT GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ')
@@ -301,6 +302,7 @@ if (isset($_GET['username'])) {
         <h2 style="text-align:center;">Search Results</h2>
         <div class="services-container">
             <?php if (!empty($searchResults)): ?>
+
                 <?php foreach ($searchResults as $service): ?>
                     <div class="service-card">
                         <h3>
@@ -327,6 +329,7 @@ if (isset($_GET['username'])) {
                         <p><?= htmlspecialchars($service['description']) ?></p>
                         <p>Genre: <?= htmlspecialchars($service['genre']) ?></p>
                         <p>Price per Hour: €<?= htmlspecialchars($service['price_per_hour']) ?></p>
+
                         <p>
                             Average Rating: 
                             <?php if ($service['avg_rating'] === null): ?>
@@ -335,6 +338,7 @@ if (isset($_GET['username'])) {
                                 <?= htmlspecialchars(number_format($service['avg_rating'], 1)) ?>/5
                             <?php endif; ?>
                         </p>
+
                         <p>Min Duration: <?= htmlspecialchars($service['min_duration_minutes']) ?> min</p>
                         <p>Max Duration: <?= htmlspecialchars($service['max_duration_minutes']) ?> min</p>
                         <?php if (!empty($service['media_path'])): ?>
