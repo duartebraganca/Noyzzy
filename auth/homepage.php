@@ -35,7 +35,6 @@ $stmt = $pdo->query("
         ) AS musician_ids
     FROM services s
     LEFT JOIN genres g ON s.genre_id = g.id
-    WHERE s.available = TRUE
     ORDER BY s.created_at DESC
 ");
 $allServices = $stmt->fetchAll(PDO::FETCH_ASSOC);
