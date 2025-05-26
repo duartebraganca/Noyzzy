@@ -102,7 +102,7 @@ button:hover {
     background-color: #f0f0f0;
     border-radius: 6px;
     margin-bottom: 5px;
-    display: inline-block;
+    display: block;
 }
 
 /* File input */

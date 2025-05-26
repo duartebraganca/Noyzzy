@@ -113,6 +113,9 @@
     list-style: none;
     padding: 0;
     margin: 5px 0 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
 }
 
 #listServiceForm #musician_list li {
@@ -121,6 +124,7 @@
     border-radius: 6px;
     margin-bottom: 5px;
     display: inline-block;
+    width: auto;
 }
 
 #listServiceForm .form-actions {
