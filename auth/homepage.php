@@ -18,8 +18,7 @@ $stmt = $pdo->query("
         s.min_duration_minutes,
         s.max_duration_minutes,
         s.media_path, 
-        s.average_rating AS avg_rating,
-
+        (SELECT AVG(r.rating) FROM reviews r WHERE r.service_id = s.id) AS avg_rating,
         -- Subquery for musician names
         COALESCE((
             SELECT GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ')
@@ -36,7 +35,6 @@ $stmt = $pdo->query("
         ) AS musician_ids
     FROM services s
     LEFT JOIN genres g ON s.genre_id = g.id
-    WHERE s.available = TRUE
     ORDER BY s.created_at DESC
 ");
 $allServices = $stmt->fetchAll(PDO::FETCH_ASSOC);

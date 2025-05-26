@@ -66,8 +66,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_payment'])) {
         $stmt->execute([$serviceId, $_SESSION['user']['id']]);
 
         // Mark service as unavailable
-        $stmt = $pdo->prepare("UPDATE services SET available = FALSE WHERE id = ?");
-        $stmt->execute([$serviceId]);
+        //$stmt = $pdo->prepare("UPDATE services SET available = FALSE WHERE id = ?");
+        //$stmt->execute([$serviceId]);
 
         $pdo->commit();
         header("Location: homepage.php?success=payment_successful");

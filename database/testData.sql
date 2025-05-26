@@ -37,6 +37,15 @@ INSERT INTO service_musicians (service_id, musician_id) VALUES
 (7, 1),
 (7, 5);
 
+-- REVIEWS
+INSERT INTO reviews (service_id, client_id, rating, comment, created_at) VALUES
+(1, 2, 5, 'Ana foi fantástica! Pontual, simpática e com uma voz incrível.', CURRENT_TIMESTAMP),
+(2, 4, 5, 'Emocionante e perfeito para o nosso casamento.', CURRENT_TIMESTAMP),
+(3, 4, 3, 'Boa performance, mas começou com atraso.', CURRENT_TIMESTAMP),
+(4, 2, 5, 'Elisa é uma violinista excepcional! Todos adoraram.', CURRENT_TIMESTAMP),
+(5, 6, 4, 'A banda animou a festa, ótimo repertório!', CURRENT_TIMESTAMP),
+(6, 2, 4, 'Ótimo set de covers, mas poderia ter mais variedade.', CURRENT_TIMESTAMP);
+
 -- BOOKINGS
 INSERT INTO bookings (service_id, client_id, event_date, location, status, created_at) VALUES
 (1, 2, '2025-05-10 18:00:00', 'Lisboa - Casa privada', 'accepted', CURRENT_TIMESTAMP),

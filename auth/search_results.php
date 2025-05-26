@@ -25,8 +25,7 @@ if ($_SERVER["REQUEST_METHOD"] == "GET") {
             s.min_duration_minutes,
             s.max_duration_minutes,
             s.media_path, 
-            s.average_rating AS avg_rating,
-            -- Subquery for musician names
+            (SELECT AVG(r.rating) FROM reviews r WHERE r.service_id = s.id) AS avg_rating,            
             COALESCE((
                 SELECT GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ')
                 FROM service_musicians sm
