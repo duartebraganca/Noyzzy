@@ -79,10 +79,9 @@ if (
     } elseif ($purchase['status'] !== 'completed') {
         $reviewError = "You can only leave a review after the service is marked as delivered.";
     } else {
-        // Start transaction
         $pdo->beginTransaction();
         try {
-            // Check if review exists
+            // Check if this user already reviewed this service
             $stmt = $pdo->prepare("SELECT COUNT(*) FROM reviews WHERE service_id = ? AND client_id = ?");
             $stmt->execute([$serviceId, $clientId]);
             if ($stmt->fetchColumn() == 0) {
@@ -106,9 +105,6 @@ if (
                 WHERE id = ?
             ");
             $stmt->execute([$serviceId, $serviceId]);
-
-            // Update user ratings using the function
-            updateUserRating($pdo, $serviceId);
 
             $pdo->commit();
             header("Location: service.php?id=" . urlencode($serviceId));
