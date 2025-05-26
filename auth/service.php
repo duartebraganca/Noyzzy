@@ -3,6 +3,8 @@ session_start();
 $pdo = new PDO('sqlite:../database/database.db');
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
+require_once 'update_rating.php';
+
 $serviceId = $_GET['id'] ?? null;
 if (!$serviceId) {
     echo "No service specified.";
@@ -35,6 +37,16 @@ if (!$service) {
 $loggedInUserId = $_SESSION['user']['id'];
 $isAuthor = in_array($loggedInUserId, explode(',', $service['musician_ids']));
 
+
+
+// Check if the service has any completed purchases
+$hasCompletedPurchases = false;
+if ($isAuthor) {
+    $stmt = $pdo->prepare("SELECT COUNT(*) FROM purchases WHERE service_id = ? AND status = 'completed'");
+    $stmt->execute([$serviceId]);
+    $hasCompletedPurchases = $stmt->fetchColumn() > 0;
+}
+
 // Handle delete request
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_service']) && $isAuthor) {
     $stmt = $pdo->prepare("DELETE FROM services WHERE id = ?");
@@ -53,20 +65,80 @@ if (
     $comment = trim($_POST['comment']);
     $clientId = $_SESSION['user']['id'];
 
-    // Check if review exists
-    $stmt = $pdo->prepare("SELECT COUNT(*) FROM reviews WHERE service_id = ? AND client_id = ?");
+    // Check if user is the buyer and service is delivered
+    $stmt = $pdo->prepare("
+        SELECT p.status 
+        FROM purchases p 
+        WHERE p.service_id = ? AND p.client_id = ?
+    ");
     $stmt->execute([$serviceId, $clientId]);
-    if ($stmt->fetchColumn() == 0) {
-        // Insert new review
-        $stmt = $pdo->prepare("INSERT INTO reviews (service_id, client_id, rating, comment) VALUES (?, ?, ?, ?)");
-        $stmt->execute([$serviceId, $clientId, $rating, $comment]);
+    $purchase = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$purchase) {
+        $reviewError = "Only the buyer can leave a review.";
+    } elseif ($purchase['status'] !== 'completed') {
+        $reviewError = "You can only leave a review after the service is marked as delivered.";
     } else {
-        // Update existing review
-        $stmt = $pdo->prepare("UPDATE reviews SET rating = ?, comment = ?, created_at = CURRENT_TIMESTAMP WHERE service_id = ? AND client_id = ?");
-        $stmt->execute([$rating, $comment, $serviceId, $clientId]);
+        // Start transaction
+        $pdo->beginTransaction();
+        try {
+            // Check if review exists
+            $stmt = $pdo->prepare("SELECT COUNT(*) FROM reviews WHERE service_id = ? AND client_id = ?");
+            $stmt->execute([$serviceId, $clientId]);
+            if ($stmt->fetchColumn() == 0) {
+                // Insert new review
+                $stmt = $pdo->prepare("INSERT INTO reviews (service_id, client_id, rating, comment) VALUES (?, ?, ?, ?)");
+                $stmt->execute([$serviceId, $clientId, $rating, $comment]);
+            } else {
+                // Update existing review
+                $stmt = $pdo->prepare("UPDATE reviews SET rating = ?, comment = ?, created_at = CURRENT_TIMESTAMP WHERE service_id = ? AND client_id = ?");
+                $stmt->execute([$rating, $comment, $serviceId, $clientId]);
+            }
+
+            // Update average rating in services table
+            $stmt = $pdo->prepare("
+                UPDATE services 
+                SET average_rating = (
+                    SELECT AVG(rating) 
+                    FROM reviews 
+                    WHERE service_id = ?
+                )
+                WHERE id = ?
+            ");
+            $stmt->execute([$serviceId, $serviceId]);
+
+            // Update user ratings using the function
+            updateUserRating($pdo, $serviceId);
+
+            $pdo->commit();
+            header("Location: service.php?id=" . urlencode($serviceId));
+            exit();
+        } catch (Exception $e) {
+            $pdo->rollBack();
+            $reviewError = "Error submitting review. Please try again.";
+        }
     }
-    header("Location: service.php?id=" . urlencode($serviceId));
-    exit();
+}
+
+// Handle mark as delivered
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mark_delivered']) && $isAuthor) {
+    $pdo->beginTransaction();
+    try {
+        // Update purchase status to completed
+        $stmt = $pdo->prepare("
+            UPDATE purchases 
+            SET status = 'completed' 
+            WHERE service_id = ?
+        ");
+        $stmt->execute([$serviceId]);
+
+        $pdo->commit();
+        header("Location: service.php?id=" . urlencode($serviceId));
+        exit();
+    } catch (Exception $e) {
+        $pdo->rollBack();
+        $error = "Error marking service as delivered. Please try again.";
+    }
 }
 
 // Fetch reviews
@@ -88,6 +160,15 @@ if (isset($_SESSION['user'])) {
     $stmt->execute([$serviceId, $clientId]);
     $userReview = $stmt->fetch(PDO::FETCH_ASSOC);
 }
+
+// Handle mark as completed
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mark_completed']) && $isAuthor) {
+    $stmt = $pdo->prepare("UPDATE services SET available = FALSE WHERE id = ?");
+    $stmt->execute([$serviceId]);
+    header("Location: service.php?id=" . urlencode($serviceId));
+    exit();
+}
+
 ?>
 
 <!DOCTYPE html>
@@ -95,6 +176,7 @@ if (isset($_SESSION['user'])) {
 <head>
     <meta charset="UTF-8">
     <title><?= htmlspecialchars($service['title']) ?> - Service Details</title>
+    <link rel="stylesheet" href="../styles/list_service_modal.css">
 </head>
 <body>
     <h1><?= htmlspecialchars($service['title']) ?></h1>
@@ -106,7 +188,7 @@ if (isset($_SESSION['user'])) {
     <p><strong>Available:</strong> <?= $service['available'] ? 'Yes' : 'No' ?></p>
     <p><strong>Created At:</strong> <?= htmlspecialchars($service['created_at']) ?></p>
     <?php if (!empty($service['media_path'])): ?>
-        <img src="<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
+        <img src="../<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
     <?php endif; ?>
     <?php
     $names = explode(', ', $service['musician_names']);
@@ -126,17 +208,58 @@ if (isset($_SESSION['user'])) {
         </a>
     </div>  
 
-    <!-- Edit and Delete Buttons -->
-    <?php if ($isAuthor): ?>
-        <div>
-            <a href="list_service.php?id=<?= htmlspecialchars($serviceId) ?>">
-                <button type="button">Edit Service</button>
+    <!-- Chat Buttons -->
+    <div style="margin: 10px 0;">
+        <?php if ($isAuthor): ?>
+            <a href="service_chat_inbox.php?service_id=<?= htmlspecialchars($service['id']) ?>">
+                <button type="button">View Service Chats</button>
             </a>
-        </div>
-        <form method="POST" action="">
-            <button type="submit" name="delete_service" style="color: red;">Delete Service</button>
+        <?php endif; ?>
+
+        <?php if (isset($_SESSION['user']) && !$isAuthor): ?>
+            <?php
+            $musicianIds = explode(',', $service['musician_ids']);
+            $mainMusicianId = $musicianIds[0];
+            ?>
+            <a href="chat.php?user_id=<?= htmlspecialchars($mainMusicianId) ?>&service_id=<?= htmlspecialchars($service['id']) ?>">
+                <button type="button">Chat</button>
+            </a>
+        <?php endif; ?>
+    </div>
+
+    <!-- Edit and Delete Buttons -->
+    <?php if ($isAuthor && !$hasCompletedPurchases && $service['available']): ?>
+        <div style="display: flex; gap: 10px;">
+            <button type="button" id="listServiceBtn" data-service-id="<?= htmlspecialchars($serviceId) ?>">Edit Service</button>
+            <form method="POST" action="" style="margin: 0;">
+                <button type="submit" name="delete_service" style="color: red;">Delete Service</button>
+            </form>
+            <?php endif; ?>
+            <?php if ($isAuthor): ?>
+    <?php if ($service['available']): ?>
+        <!-- Author can mark as completed for available services -->
+        <form method="POST" action="" style="margin: 0;">
+            <button type="submit" name="mark_completed" style="color: green;">Mark as Completed</button>
         </form>
+    <?php else: ?>
+        <!-- Check purchase status for unavailable services -->
+        <?php
+        $stmt = $pdo->prepare("SELECT status FROM purchases WHERE service_id = ?");
+        $stmt->execute([$serviceId]);
+        $purchase = $stmt->fetch(PDO::FETCH_ASSOC);
+        ?>
+        
+        <?php if ($purchase && $purchase['status'] === 'pending'): ?>
+            <!-- Author can mark as delivered for pending purchases -->
+            <form method="POST" action="" style="margin: 0;">
+                <button type="submit" name="mark_delivered" style="color: blue;">Mark as Delivered</button>
+            </form>
+        <?php else: ?>
+            <!-- Display completed status -->
+            <p style="color: gray;">This service has been completed</p>
+        <?php endif; ?>
     <?php endif; ?>
+<?php endif; ?>
 
     <h2>Reviews</h2>
     <?php if ($reviews): ?>
@@ -158,8 +281,82 @@ if (isset($_SESSION['user'])) {
         <p>No reviews yet.</p>
     <?php endif; ?>
 
+    <!-- List Service Modal -->
+    <div id="listServiceModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <form id="listServiceForm" method="POST" action="process_service.php" enctype="multipart/form-data" class="service-form">
+                <h1>Edit Service</h1>
+                <input type="hidden" name="service_id" id="service_id">
+                <div class="form-columns">
+                    <div class="form-col">
+                        <label for="title">Service Title:</label>
+                        <input type="text" name="title" id="title" required>
+
+                        <label for="description">Description:</label>
+                        <textarea name="description" id="description" required></textarea>
+
+                        <label for="genre">Music Genre:</label>
+                        <select name="genre_id" id="genre" required>
+                            <option value="">Select a Genre</option>
+                            <?php 
+                            $stmt = $pdo->query("SELECT * FROM genres ORDER BY name");
+                            $genres = $stmt->fetchAll(PDO::FETCH_ASSOC);
+                            foreach ($genres as $genre): 
+                            ?>
+                                <option value="<?= htmlspecialchars($genre['id']) ?>">
+                                    <?= htmlspecialchars($genre['name']) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+
+                        <label for="price_per_hour">Hourly Rate (€):</label>
+                        <input type="number" step="0.01" min="1" name="price_per_hour" id="price_per_hour" required>
+                    </div>
+                    <div class="form-col">
+                        <label for="min_duration">Minimum Booking (min):</label>
+                        <input type="number" name="min_duration_minutes" id="min_duration" min="1" required>
+
+                        <label for="max_duration">Maximum Booking (min):</label>
+                        <input type="number" name="max_duration_minutes" id="max_duration" min="1" required>
+
+                        <label for="musician_search">Add Other Musicians:</label>
+                        <div style="display: flex; align-items: center;">
+                            <input type="text" id="musician_search" placeholder="Search username...">
+                            <button type="button" id="add_musician_btn">Add</button>
+                        </div>
+                        <ul id="musician_list"></ul>
+                        <input type="hidden" name="mentioned_users" id="mentioned_users">
+
+                        <label for="media">Upload a Sample (Image/Video):</label>
+                        <input type="file" name="media" id="media" accept="image/*,video/*">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../java/username_search.js"></script>
+    <script src="../java/list_service_modal.js"></script>
+
     <!-- Review Form -->
-    <?php if (isset($_SESSION['user'])): ?>
+    <?php 
+    if (isset($_SESSION['user'])) {
+        // Check if user is the buyer and service is delivered
+        $stmt = $pdo->prepare("
+            SELECT p.status 
+            FROM purchases p 
+            WHERE p.service_id = ? AND p.client_id = ?
+        ");
+        $stmt->execute([$serviceId, $_SESSION['user']['id']]);
+        $purchase = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($purchase && $purchase['status'] === 'completed'): 
+    ?>
+
         <h2><?= $userReview ? 'Edit Your Review' : 'Write a Review' ?></h2>
         <?php if (!empty($reviewError)): ?>
             <p style="color:red;"><?= htmlspecialchars($reviewError) ?></p>
@@ -173,5 +370,7 @@ if (isset($_SESSION['user'])) {
             <button type="submit" name="submit_review"><?= $userReview ? 'Update Review' : 'Submit Review' ?></button>
         </form>
     <?php endif; ?>
+    <?php } ?>
+
 </body>
 </html>

@@ -27,13 +27,13 @@ if (!$stmt->fetch()) {
 $stmt = $pdo->prepare("
     SELECT DISTINCT user_id FROM (
         SELECT 
-            CASE
-                WHEN sender_id = :author THEN recipient_id
-                ELSE sender_id
-            END AS user_id
-        FROM messages
-        WHERE service_id = :service_id AND (sender_id = :author OR recipient_id = :author)
-          AND user_id != :author
+        CASE
+            WHEN sender_id = :author THEN recipient_id
+            ELSE sender_id
+        END AS user_id
+    FROM messages
+    WHERE service_id = :service_id AND (sender_id = :author OR recipient_id = :author)
+      AND user_id != :author
         UNION
         SELECT 
             CASE

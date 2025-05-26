@@ -8,100 +8,230 @@ $pdo = new PDO('sqlite:../database/database.db');
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
 $serviceId = $_GET['service_id'] ?? null;
-if (!$serviceId) {
-    echo "Invalid service.";
+$duration = $_GET['duration'] ?? null;
+
+if (!$serviceId || !$duration) {
+    echo "Missing required parameters.";
     exit();
 }
 
 // Fetch service info
-$stmt = $pdo->prepare("SELECT title, price_per_hour, min_duration_minutes, max_duration_minutes FROM services WHERE id = ?");
+$stmt = $pdo->prepare("
+    SELECT s.*, 
+           g.name as genre_name,
+           GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ') AS musician_names,
+           GROUP_CONCAT(u.id) AS musician_ids
+    FROM services s
+    LEFT JOIN genres g ON s.genre_id = g.id
+    LEFT JOIN service_musicians sm ON s.id = sm.service_id
+    LEFT JOIN users u ON sm.musician_id = u.id
+    WHERE s.id = ?
+    GROUP BY s.id
+");
 $stmt->execute([$serviceId]);
 $service = $stmt->fetch(PDO::FETCH_ASSOC);
+
 if (!$service) {
     echo "Service not found.";
     exit();
 }
 
-// Set default duration to min
-$selectedDuration = $service['min_duration_minutes'] ?? 30;
-
-// Fetch service authors
-$stmt = $pdo->prepare("SELECT musician_id FROM service_musicians WHERE service_id = ?");
-$stmt->execute([$serviceId]);
-$authorIds = $stmt->fetchAll(PDO::FETCH_COLUMN);
-$isAuthor = in_array($_SESSION['user']['id'], $authorIds);
-
-// Fetch most recent accepted custom offer for this service 
-$stmt = $pdo->prepare("SELECT offer_amount FROM custom_offers WHERE service_id = ? AND status = 'accepted' ORDER BY created_at DESC LIMIT 1");
-$stmt->execute([$serviceId]);
-$customOffer = $stmt->fetchColumn();
+// Calculate total price
+$hours = $duration / 60;
+$totalPrice = $service['price_per_hour'] * $hours;
 
 // Handle payment submission
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Still need to see if it makes sense to implement the payment logic
-    header("Location: homepage.php?success=payment_done");
-    exit();
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_payment'])) {
+    try {
+        $pdo->beginTransaction();
+
+        // Get the service details
+        $stmt = $pdo->prepare("SELECT * FROM services WHERE id = ?");
+        $stmt->execute([$serviceId]);
+        $service = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$service) {
+            throw new Exception("Service not found");
+        }
+
+        // Calculate total price
+        $duration = $_POST['duration'];
+        $totalPrice = ($duration / 60) * $service['price_per_hour'];
+
+        // Insert into purchases table
+        $stmt = $pdo->prepare("
+            INSERT INTO purchases (service_id, client_id, status, purchase_date)
+            VALUES (?, ?, 'pending', datetime('now'))
+        ");
+        $stmt->execute([$serviceId, $_SESSION['user']['id']]);
+
+        // Mark service as unavailable
+        $stmt = $pdo->prepare("UPDATE services SET available = FALSE WHERE id = ?");
+        $stmt->execute([$serviceId]);
+
+        $pdo->commit();
+        header("Location: homepage.php?success=payment_successful");
+        exit();
+    } catch (Exception $e) {
+        $pdo->rollBack();
+        $error = "Payment failed: " . $e->getMessage();
+    }
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Payment for <?= htmlspecialchars($service['title']) ?></title>
-    <link rel="stylesheet" href="/styles/list_service.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Page</title>
+    <link rel="stylesheet" href="../styles/list_service.css">
 </head>
 <body>
-    <form method="POST" class="service-form" id="payment-form">
-        <h1>Payment for <?= htmlspecialchars($service['title']) ?></h1>
-        <?php if (!$isAuthor): ?>
-        <div class="form-columns">
-            <div class="form-col">
-                <label for="duration-slider">Choose Duration (minutes):</label>
-                <input type="range" name="duration" id="duration-slider"
-                    min="<?= $service['min_duration_minutes'] ?>"
-                    max="<?= $service['max_duration_minutes'] ?>"
-                    step="1"
-                    value="<?= $selectedDuration ?>">
-                <input type="number" id="duration-number"
-                    min="<?= $service['min_duration_minutes'] ?>"
-                    max="<?= $service['max_duration_minutes'] ?>"
-                    step="1"
-                    value="<?= $selectedDuration ?>"
-                    style="width: 60px; margin-left: 10px;"> min
-
-                <p><strong>Final Price:</strong> €<span id="final-price"
-                    data-price-per-hour="<?= htmlspecialchars($customOffer !== false && $customOffer !== null ? $customOffer : $service['price_per_hour']) ?>">
-                    <?= number_format((($customOffer !== false && $customOffer !== null ? $customOffer : $service['price_per_hour']) * $service['min_duration_minutes'] / 60), 2) ?>
-                </span></p>
-                <h2>Billing Information</h2>
-                <label for="billing_name">Full Name:</label>
-                <input type="text" name="billing_name" id="billing_name" required>
-                <label for="billing_address">Address:</label>
-                <input type="text" name="billing_address" id="billing_address" required>
-                <label for="billing_city">City:</label>
-                <input type="text" name="billing_city" id="billing_city" required>
-                <label for="billing_postal">Postal Code:</label>
-                <input type="text" name="billing_postal" id="billing_postal" required>
-                <label for="billing_country">Country:</label>
-                <input type="text" name="billing_country" id="billing_country" required>
+    <div class="service-form">
+        <h1>Payment Details</h1>
+        
+        <?php if (isset($error)): ?>
+            <div class="error-message" style="color: red; text-align: center; margin-bottom: 20px;">
+                <?= htmlspecialchars($error) ?>
             </div>
-            <div class="form-col">
-                <h2>Card Details</h2>
-                <label>Card Number:</label>
-                <input type="text" name="card_number" maxlength="19" required>
-                <label>Expiration Date:</label>
-                <input type="text" name="exp_date" placeholder="MM/YY" maxlength="5" required>
-                <label>CVV:</label>
-                <input type="text" name="cvv" maxlength="4" required>
-            </div>
-        </div>
-        <div class="form-actions">
-            <button type="submit">Finish Payment</button>
-            <button type="button" onclick="window.location.href='homepage.php'">Cancel</button>
-        </div>
         <?php endif; ?>
-    </form>
-    <script src="payment_page.js"></script>
+
+        <div class="form-columns">
+            <!-- Service Details Section -->
+            <div class="form-col">
+                <div>
+                    <label for="service_title">Service Title:</label>
+                    <input type="text" id="service_title" value="<?= htmlspecialchars($service['title']) ?>" readonly>
+                </div>
+
+                <div>
+                    <label for="musicians">Musicians:</label>
+                    <input type="text" id="musicians" value="<?= htmlspecialchars($service['musician_names']) ?>" readonly>
+                </div>
+
+                <div>
+                    <label for="genre">Genre:</label>
+                    <input type="text" id="genre" value="<?= htmlspecialchars($service['genre_name']) ?>" readonly>
+                </div>
+
+                <div>
+                    <label for="description">Description:</label>
+                    <textarea id="description" readonly><?= htmlspecialchars($service['description']) ?></textarea>
+                </div>
+
+                <?php if (!empty($service['media_path'])): ?>
+                    <div>
+                        <label>Service Media:</label>
+                        <img src="<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
+                    </div>
+                <?php endif; ?>
+
+                <div>
+                    <label for="duration">Duration:</label>
+                    <input type="text" id="duration" value="<?= htmlspecialchars($duration) ?> minutes" readonly>
+                </div>
+
+                <div>
+                    <label for="price_per_hour">Price per Hour:</label>
+                    <input type="text" id="price_per_hour" value="€<?= htmlspecialchars($service['price_per_hour']) ?>" readonly>
+                </div>
+
+                <div>
+                    <label for="total_price">Total Price:</label>
+                    <input type="text" id="total_price" value="€<?= number_format($totalPrice, 2) ?>" readonly>
+                </div>
+            </div>
+
+            <!-- Billing Details Section -->
+            <div class="form-col">
+                <h2>Payment Information</h2>
+                <form id="paymentForm" method="POST" action="">
+                    <input type="hidden" name="service_id" value="<?= htmlspecialchars($serviceId) ?>">
+                    <input type="hidden" name="duration" value="<?= htmlspecialchars($duration) ?>">
+                    <input type="hidden" name="total_price" value="<?= htmlspecialchars($totalPrice) ?>">
+
+                    <div class="form-group">
+                        <label for="card_number">Card Number:</label>
+                        <input type="text" id="card_number" name="card_number" required maxlength="19" placeholder="1234 5678 9012 3456" pattern="[0-9\s]{19}" title="Please enter a valid 16-digit card number">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="expiry_date">Expiry Date:</label>
+                            <input type="text" id="expiry_date" name="expiry_date" required maxlength="5" placeholder="MM/YY" pattern="(0[1-9]|1[0-2])\/([0-9]{2})" title="Please enter a valid expiry date (MM/YY)">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cvv">CVV:</label>
+                            <input type="text" id="cvv" name="cvv" required maxlength="3" placeholder="123" pattern="[0-9]{3,4}" title="Please enter a valid 3 or 4 digit CVV">
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" name="confirm_payment">Complete Payment</button>
+                        <a href="homepage.php">
+                            <button type="button">Cancel</button>
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Format card number with spaces
+        document.getElementById('card_number').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+            let formattedValue = '';
+            for(let i = 0; i < value.length; i++) {
+                if(i > 0 && i % 4 === 0) {
+                    formattedValue += ' ';
+                }
+                formattedValue += value[i];
+            }
+            e.target.value = formattedValue;
+        });
+
+        // Format expiry date
+        document.getElementById('expiry_date').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+            if(value.length >= 2) {
+                value = value.substring(0,2) + '/' + value.substring(2);
+            }
+            e.target.value = value;
+        });
+
+        // Only allow numbers in CVV
+        document.getElementById('cvv').addEventListener('input', function(e) {
+            e.target.value = e.target.value.replace(/[^0-9]/gi, '');
+        });
+
+        // Form validation
+        document.getElementById('paymentForm').addEventListener('submit', function(e) {
+            const requiredFields = this.querySelectorAll('[required]');
+            let isValid = true;
+
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    isValid = false;
+                    field.style.borderColor = 'red';
+                } else {
+                    field.style.borderColor = '';
+                }
+            });
+
+            if (!isValid) {
+                e.preventDefault();
+                alert('Please fill in all required fields');
+            }
+        });
+
+        // Clear red border when user starts typing
+        document.querySelectorAll('input, select').forEach(field => {
+            field.addEventListener('input', function() {
+                this.style.borderColor = '';
+            });
+        });
+    </script>
 </body>
 </html>
