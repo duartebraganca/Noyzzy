@@ -165,6 +165,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mark_completed']) && 
     exit();
 }
 
+// Only fetch if the user is an author/musician of this service
+$buyers = [];
+if ($isAuthor) {
+    $stmt = $pdo->prepare("
+        SELECT p.*, u.name, u.username
+        FROM purchases p
+        JOIN users u ON p.client_id = u.id
+        WHERE p.service_id = ?
+        ORDER BY p.purchase_date DESC
+    ");
+    $stmt->execute([$serviceId]);
+    $buyers = $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
 ?>
 
 <!DOCTYPE html>
@@ -256,6 +269,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mark_completed']) && 
         <?php endif; ?>
     <?php endif; ?>
 <?php endif; ?>
+
+    <?php if ($isAuthor): ?>
+        <h2>Buyers / Bookings</h2>
+        <?php if (empty($buyers)): ?>
+            <p>No purchases/bookings yet.</p>
+        <?php else: ?>
+            <ul>
+            <?php foreach ($buyers as $buyer): ?>
+                <li>
+                    <strong>
+                        <a href="profile.php?id=<?= htmlspecialchars($buyer['client_id']) ?>">
+                            <?= htmlspecialchars($buyer['name']) ?> (<?= htmlspecialchars($buyer['username']) ?>)
+                        </a>
+                    </strong>
+                    — Status: <span><?= htmlspecialchars($buyer['status']) ?></span>
+                    <?php if ($buyer['status'] === 'pending'): ?>
+                        <form method="POST" style="display:inline;">
+                            <input type="hidden" name="purchase_id" value="<?= $buyer['id'] ?>">
+                            <button type="submit" name="mark_delivered">Mark as Delivered</button>
+                        </form>
+                    <?php elseif ($buyer['status'] === 'completed'): ?>
+                        <span style="color:green;">Delivered</span>
+                    <?php endif; ?>
+                </li>
+            <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+    <?php endif; ?>
+    <h2>Average Rating: <?= htmlspecialchars(number_format($service['average_rating'], 1)) ?>/5</h2>
+
 
     <h2>Reviews</h2>
     <?php if ($reviews): ?>
