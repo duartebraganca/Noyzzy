@@ -442,29 +442,12 @@ if ($user['role'] === 'musician') {
                     <p><?= htmlspecialchars($service['description']) ?></p>
                     <p>Genre: <?= htmlspecialchars($service['genre_name']) ?></p>
                     <p>Price: €<?= htmlspecialchars($service['price_per_hour']) ?>/hour</p>
-                    <?php if ($user['role'] === 'musician' && $activeTab === 'purchased'): ?>
+                    <?php if ($activeTab === 'purchased'): ?>
                         <p>Purchase Date: <?= htmlspecialchars($service['purchase_date']) ?></p>
                         <p>Status: 
                             <span style="color: <?= $service['purchase_status'] === 'completed' ? 'green' : 'orange' ?>">
-                                <?= htmlspecialchars($service['purchase_status']) ?>
+                                <?= $service['purchase_status'] === 'completed' ? 'Completed' : 'Pending' ?>
                             </span>
-                        </p>
-                    <?php elseif ($user['role'] === 'client'): ?>
-                        <p>Status: 
-                            <span style="color: <?= $service['purchase_status'] === 'completed' ? 'green' : 'orange' ?>">
-                                <?= htmlspecialchars($service['purchase_status']) ?>
-                            </span>
-                        </p>
-                        <p>Purchase Date: <?= htmlspecialchars($service['purchase_date']) ?></p>
-                    <?php else: ?>
-                        <p>Status: 
-                            <?php if ($service['total_purchases'] > 0): ?>
-                                <span style="color: <?= $service['completed_purchases'] > 0 ? 'green' : 'orange' ?>">
-                                    <?= $service['completed_purchases'] > 0 ? 'Completed' : 'Pending' ?>
-                                </span>
-                            <?php else: ?>
-                                <span style="color: gray">No purchases yet</span>
-                            <?php endif; ?>
                         </p>
                     <?php endif; ?>
                 </div>
