@@ -33,38 +33,38 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Handle payment button clicks
-    document.querySelectorAll('.simulate-payment-btn').forEach(button => {
-        button.onclick = function() {
-            const serviceId = this.dataset.serviceId;
-            const pricePerHour = parseFloat(this.dataset.pricePerHour);
-            const minDuration = parseInt(this.dataset.minDuration);
-            const maxDuration = parseInt(this.dataset.maxDuration);
-
+document.querySelectorAll('.simulate-payment-btn').forEach(button => {
+    button.onclick = function() {
+        const serviceId = this.dataset.serviceId;
+        const pricePerHour = parseFloat(this.dataset.pricePerHour);
+        const minDuration = parseInt(this.dataset.minDuration);
+        const maxDuration = parseInt(this.dataset.maxDuration);
+        
             // Update modal content
             document.getElementById('modalServiceTitle').textContent = this.closest('.service-card').querySelector('h3').textContent;
             document.getElementById('modalMusicianNames').textContent = this.closest('.service-card').querySelector('p:nth-child(2)').textContent;
             document.getElementById('modalDescription').textContent = this.closest('.service-card').querySelector('p:nth-child(3)').textContent;
             document.getElementById('modalGenre').textContent = this.closest('.service-card').querySelector('p:nth-child(4)').textContent.replace('Genre: ', '');
-            document.getElementById('modalPricePerHour').textContent = pricePerHour;
+        document.getElementById('modalPricePerHour').textContent = pricePerHour;
             document.getElementById('modalRating').textContent = this.closest('.service-card').querySelector('p:nth-child(6)').textContent.replace('Average Rating: ', '').replace('/5', '');
-            document.getElementById('modalMinDuration').textContent = minDuration;
-            document.getElementById('modalMaxDuration').textContent = maxDuration;
-
+        document.getElementById('modalMinDuration').textContent = minDuration;
+        document.getElementById('modalMaxDuration').textContent = maxDuration;
+        
             // Update slider
             durationSlider.min = minDuration;
             durationSlider.max = maxDuration;
             durationSlider.value = minDuration;
-            durationValue.textContent = minDuration;
+        durationValue.textContent = minDuration;
             totalPrice.textContent = pricePerHour.toFixed(2);
-
+        
             // Update form values
             modalServiceId.value = serviceId;
             modalDuration.value = minDuration;
-
-            // Show modal
-            modal.style.display = "block";
-        }
-    });
+        
+        // Show modal
+        modal.style.display = "block";
+    }
+});
 
     // Handle form submission
     document.getElementById('paymentForm').onsubmit = function(e) {
