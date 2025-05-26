@@ -117,24 +117,12 @@ if (
 }
 
 // Handle mark as delivered
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mark_delivered']) && $isAuthor) {
-    $pdo->beginTransaction();
-    try {
-        // Update purchase status to completed
-        $stmt = $pdo->prepare("
-            UPDATE purchases 
-            SET status = 'completed' 
-            WHERE service_id = ?
-        ");
-        $stmt->execute([$serviceId]);
-
-        $pdo->commit();
-        header("Location: service.php?id=" . urlencode($serviceId));
-        exit();
-    } catch (Exception $e) {
-        $pdo->rollBack();
-        $error = "Error marking service as delivered. Please try again.";
-    }
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mark_delivered']) && $isAuthor && isset($_POST['purchase_id'])) {
+    $purchaseId = (int)$_POST['purchase_id'];
+    $stmt = $pdo->prepare("UPDATE purchases SET status = 'completed' WHERE id = ?");
+    $stmt->execute([$purchaseId]);
+    header("Location: service.php?id=" . urlencode($serviceId));
+    exit();
 }
 
 // Fetch reviews
@@ -160,6 +148,14 @@ if (isset($_SESSION['user'])) {
 // Handle mark as completed
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mark_completed']) && $isAuthor) {
     $stmt = $pdo->prepare("UPDATE services SET available = FALSE WHERE id = ?");
+    $stmt->execute([$serviceId]);
+    header("Location: service.php?id=" . urlencode($serviceId));
+    exit();
+}
+
+// Handle make available
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['make_available']) && $isAuthor) {
+    $stmt = $pdo->prepare("UPDATE services SET available = TRUE WHERE id = ?");
     $stmt->execute([$serviceId]);
     header("Location: service.php?id=" . urlencode($serviceId));
     exit();
@@ -238,17 +234,18 @@ if ($isAuthor) {
 
     <!-- Edit and Delete Buttons -->
     <?php if ($isAuthor && !$hasCompletedPurchases && $service['available']): ?>
-        <div style="display: flex; gap: 10px;">
+        <div style="display: flex; gap: 10px; flex-direction: row; margin-bottom: 16px;">
             <button type="button" id="listServiceBtn" data-service-id="<?= htmlspecialchars($serviceId) ?>">Edit Service</button>
             <form method="POST" action="" style="margin: 0;">
                 <button type="submit" name="delete_service" style="color: red;">Delete Service</button>
             </form>
-            <?php endif; ?>
-            <?php if ($isAuthor): ?>
+        </div>
+    <?php endif; ?>
+    <?php if ($isAuthor): ?>
     <?php if ($service['available']): ?>
         <!-- Author can mark as completed for available services -->
         <form method="POST" action="" style="margin: 0;">
-            <button type="submit" name="mark_completed" style="color: green;">Mark as Completed</button>
+            <button type="submit" name="mark_completed" style="color: green;">Mark as Unavailable</button>
         </form>
     <?php else: ?>
         <!-- Check purchase status for unavailable services -->
@@ -264,8 +261,11 @@ if ($isAuthor) {
                 <button type="submit" name="mark_delivered" style="color: blue;">Mark as Delivered</button>
             </form>
         <?php else: ?>
-            <!-- Display completed status -->
-            <p style="color: gray;">This service has been completed</p>
+            <!-- Display completed status and re-activate button -->
+            <p style="color: gray;">This service is unavailable</p>
+            <form method="POST" action="" style="margin-top:10px;">
+                <button type="submit" name="make_available" style="color: blue;">Make Service Available Again</button>
+            </form>
         <?php endif; ?>
     <?php endif; ?>
 <?php endif; ?>
@@ -277,23 +277,25 @@ if ($isAuthor) {
         <?php else: ?>
             <ul>
             <?php foreach ($buyers as $buyer): ?>
-                <li>
-                    <strong>
-                        <a href="profile.php?id=<?= htmlspecialchars($buyer['client_id']) ?>">
-                            <?= htmlspecialchars($buyer['name']) ?> (<?= htmlspecialchars($buyer['username']) ?>)
-                        </a>
-                    </strong>
-                    — Status: <span><?= htmlspecialchars($buyer['status']) ?></span>
-                    <?php if ($buyer['status'] === 'pending'): ?>
-                        <form method="POST" style="display:inline;">
-                            <input type="hidden" name="purchase_id" value="<?= $buyer['id'] ?>">
-                            <button type="submit" name="mark_delivered">Mark as Delivered</button>
-                        </form>
-                    <?php elseif ($buyer['status'] === 'completed'): ?>
-                        <span style="color:green;">Delivered</span>
-                    <?php endif; ?>
-                </li>
-            <?php endforeach; ?>
+    <li>
+        <strong>
+            <a href="profile.php?id=<?= htmlspecialchars($buyer['client_id']) ?>">
+                <?= htmlspecialchars($buyer['name']) ?> (<?= htmlspecialchars($buyer['username']) ?>)
+            </a>
+        </strong>
+        — Status: <span><?= htmlspecialchars($buyer['status']) ?></span>
+        <br>
+        <small>Purchased on: <?= htmlspecialchars($buyer['purchase_date']) ?></small>
+        <?php if ($buyer['status'] === 'pending'): ?>
+            <form method="POST" style="display:inline;">
+                <input type="hidden" name="purchase_id" value="<?= $buyer['id'] ?>">
+                <button type="submit" name="mark_delivered">Mark as Delivered</button>
+            </form>
+        <?php elseif ($buyer['status'] === 'completed'): ?>
+            <span style="color:green;">Delivered</span>
+        <?php endif; ?>
+    </li>
+<?php endforeach; ?>
             </ul>
         <?php endif; ?>
     <?php endif; ?>
