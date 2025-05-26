@@ -86,25 +86,36 @@ document.addEventListener('DOMContentLoaded', function() {
     if (addMusicianBtn) {
         addMusicianBtn.onclick = function() {
             const username = musicianSearch.value.trim();
-            if (username && !mentionedUsernames.has(username)) {
-                addMusicianToList(username);
-                musicianSearch.value = '';
-            }
+            if (!username || mentionedUsernames.has(username)) return;
+            // Validate via backend
+            fetch('search_musician.php?username=' + encodeURIComponent(username))
+                .then(res => res.json())
+                .then(data => {
+                    if (data.valid) {
+                        addMusicianToList(username);
+                        musicianSearch.value = '';
+                    } else {
+                        alert('No musician found with that username.');
+                    }
+                });
         }
     }
 
     function addMusicianToList(username) {
         const li = document.createElement('li');
-        li.textContent = username;
-        
+        li.textContent = username + ' ';
+        li.className = ''; // Let the form CSS style it
+
         const removeBtn = document.createElement('button');
         removeBtn.textContent = '×';
+        removeBtn.type = 'button';
+        removeBtn.style.marginLeft = '8px';
         removeBtn.onclick = function() {
             mentionedUsernames.delete(username);
             li.remove();
             updateMentionedUsers();
-        }
-        
+        };
+
         li.appendChild(removeBtn);
         musicianList.appendChild(li);
         mentionedUsernames.add(username);
@@ -114,4 +125,4 @@ document.addEventListener('DOMContentLoaded', function() {
     function updateMentionedUsers() {
         mentionedUsers.value = Array.from(mentionedUsernames).join(',');
     }
-}); 
+});
