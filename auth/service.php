@@ -297,7 +297,6 @@ if ($isAuthor) {
             </ul>
         <?php endif; ?>
     <?php endif; ?>
-    <h2>Average Rating: <?= htmlspecialchars(number_format($service['average_rating'], 1)) ?>/5</h2>
 
 
     <h2>Reviews</h2>
