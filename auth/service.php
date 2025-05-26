@@ -41,10 +41,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_service']) && 
     exit();
 }
 
-// Handle mark as delivered for a booking
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mark_delivered']) && $isAuthor && isset($_POST['purchase_id'])) {
+// Handle mark as completed for a booking
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mark_completed']) && $isAuthor && isset($_POST['purchase_id'])) {
     $purchaseId = (int)$_POST['purchase_id'];
-    $stmt = $pdo->prepare("UPDATE purchases SET status = 'delivered' WHERE id = ?");
+    $stmt = $pdo->prepare("UPDATE purchases SET status = 'completed' WHERE id = ?");
     $stmt->execute([$purchaseId]);
     header("Location: service.php?id=" . urlencode($serviceId));
     exit();
@@ -103,7 +103,7 @@ if (
     $comment = trim($_POST['comment']);
     $clientId = $_SESSION['user']['id'];
 
-    // Check if user is the buyer and booking is delivered
+    // Check if user is the buyer and booking is completed
     $stmt = $pdo->prepare("
         SELECT p.status 
         FROM purchases p 
@@ -114,8 +114,8 @@ if (
 
     if (!$purchase) {
         $reviewError = "Only the buyer can leave a review.";
-    } elseif ($purchase['status'] !== 'delivered') {
-        $reviewError = "You can only leave a review after your booking is marked as delivered.";
+    } elseif ($purchase['status'] !== 'completed') {
+        $reviewError = "You can only leave a review after your booking is marked as completed.";
     } else {
         // Insert or update review
         $stmt = $pdo->prepare("SELECT COUNT(*) FROM reviews WHERE service_id = ? AND client_id = ?");
@@ -225,10 +225,10 @@ if (
                     <?php if ($buyer['status'] === 'pending'): ?>
                         <form method="POST" style="display:inline;">
                             <input type="hidden" name="purchase_id" value="<?= $buyer['id'] ?>">
-                            <button type="submit" name="mark_delivered">Mark as Delivered</button>
+                            <button type="submit" name="mark_completed">Mark as completed</button>
                         </form>
-                    <?php elseif ($buyer['status'] === 'delivered'): ?>
-                        <span style="color:green;">Delivered</span>
+                    <?php elseif ($buyer['status'] === 'completed'): ?>
+                        <span style="color:green;">completed</span>
                     <?php endif; ?>
                 </li>
             <?php endforeach; ?>
@@ -260,7 +260,7 @@ if (
     <!-- Review Form -->
     <?php 
     if (isset($_SESSION['user'])) {
-        // Check if user is the buyer and booking is delivered
+        // Check if user is the buyer and booking is completed
         $stmt = $pdo->prepare("
             SELECT p.status 
             FROM purchases p 
@@ -269,7 +269,7 @@ if (
         $stmt->execute([$serviceId, $_SESSION['user']['id']]);
         $purchase = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if ($purchase && $purchase['status'] === 'delivered'): 
+        if ($purchase && $purchase['status'] === 'completed'): 
     ?>
         <h2><?= $userReview ? 'Edit Your Review' : 'Write a Review' ?></h2>
         <?php if (!empty($reviewError)): ?>
