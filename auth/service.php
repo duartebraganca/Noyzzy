@@ -230,6 +230,7 @@ if (
                     <?php elseif ($buyer['status'] === 'completed'): ?>
                         <span style="color:green;">completed</span>
                     <?php endif; ?>
+                    <small>Event Date: <?= htmlspecialchars($buyer['event_date']) ?></small>
                 </li>
             <?php endforeach; ?>
             </ul>

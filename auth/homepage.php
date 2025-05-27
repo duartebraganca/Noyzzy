@@ -288,6 +288,9 @@ if (isset($_GET['username'])) {
                     <form id="paymentForm" action="payment_page.php" method="GET">
                         <input type="hidden" id="modalServiceId" name="service_id">
                         <input type="hidden" id="modalDuration" name="duration">
+                        <label for="event_date"><strong>Select Date & Time:</strong></label>
+                        <input type="datetime-local" id="event_date" name="event_date" required style="margin-bottom:10px;">
+                        <div id="date-error" style="color:red;display:none;margin-bottom:10px;"></div>
                         <button type="submit" id="proceedToCheckout" class="checkout-btn">Proceed to Checkout</button>
                     </form>
                 </div>

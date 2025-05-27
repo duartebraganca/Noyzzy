@@ -232,14 +232,14 @@ if ($user['role'] === 'musician') {
             $stmt = $pdo->prepare("
                 SELECT s.*, g.name as genre_name,
                     GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ') AS musician_names,
-                    p.purchase_date, p.status as purchase_status
+                    p.purchase_date, p.status as purchase_status, p.event_date
                 FROM purchases p
                 JOIN services s ON p.service_id = s.id
                 LEFT JOIN genres g ON s.genre_id = g.id
                 LEFT JOIN service_musicians sm ON s.id = sm.service_id
                 LEFT JOIN users u ON sm.musician_id = u.id
                 WHERE p.client_id = ?
-                GROUP BY s.id
+                GROUP BY s.id, p.id
                 ORDER BY p.purchase_date DESC
             ");
             break;
@@ -251,14 +251,14 @@ if ($user['role'] === 'musician') {
     $stmt = $pdo->prepare("
         SELECT s.*, g.name as genre_name,
             GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ') AS musician_names,
-            p.purchase_date, p.status as purchase_status
+            p.purchase_date, p.status as purchase_status, p.event_date
         FROM purchases p
         JOIN services s ON p.service_id = s.id
         LEFT JOIN genres g ON s.genre_id = g.id
         LEFT JOIN service_musicians sm ON s.id = sm.service_id
         LEFT JOIN users u ON sm.musician_id = u.id
         WHERE p.client_id = ?
-        GROUP BY s.id
+        GROUP BY s.id, p.id
         ORDER BY p.purchase_date DESC
     ");
     $stmt->execute([$userId]);
@@ -449,6 +449,7 @@ if ($user['role'] === 'musician') {
                                 <?= $service['purchase_status'] === 'completed' ? 'Completed' : 'Pending' ?>
                             </span>
                         </p>
+                        <p>Event Date: <?= htmlspecialchars($service['event_date']) ?></p>
                     <?php endif; ?>
                 </div>
             <?php endforeach; ?>
