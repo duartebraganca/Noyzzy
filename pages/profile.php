@@ -105,193 +105,158 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($user['name']) ?>'s Profile</title>
-    <link rel="stylesheet" href="../styles/profile.css">
-
+    <link rel="stylesheet" href="../assets/css/profile.css">
 </head>
 <body>
-    <h1><?= htmlspecialchars($user['name']) ?> (<?= htmlspecialchars($user['username']) ?>)</h1>
-    <div class="profile-container">
-        <img src="/uploads/profile_pictures/<?= htmlspecialchars($user['profile_picture']) ?>" 
-             onerror="this.onerror=null; this.src='<?= htmlspecialchars($user['profile_picture']) ?>'" 
-             alt="Profile Picture" class="profile-picture" width="100" height="100">
+    <div class="profile-layout">
+        <!-- Left Profile Section -->
+        <div class="profile-sidebar">
+            <div class="profile-card">
+                <img src="/uploads/profile_pictures/<?= htmlspecialchars($user['profile_picture']) ?>" 
+                     onerror="this.onerror=null; this.src='<?= htmlspecialchars($user['profile_picture']) ?>'" 
+                     alt="Profile Picture" class="profile-picture">
+                
+                <div class="profile-info">
+                    <h2><?= htmlspecialchars($user['name']) ?></h2>
+                    <p class="username">@<?= htmlspecialchars($user['username']) ?></p>
+                    
+                    <?php if ($_SESSION['user']['role'] === 'admin' && $user['role'] !== 'admin'): ?>
+                        <form method="POST" action="" class="profile-action">
+                            <button type="submit" name="promote_to_admin" class="btn btn-admin">Promote to Admin</button>
+                        </form>
+                    <?php endif; ?>
 
-        <?php if ($_SESSION['user']['role'] === 'admin' && $user['role'] !== 'admin'): ?>
-            <form method="POST" action="">
-                <button type="submit" name="promote_to_admin" class="admin-button">Promote to Admin</button>
-            </form>
-        <?php endif; ?>
-
-        <?php if ($user['role'] === 'client' && $userId === $_SESSION['user']['id']): ?>
-            <form method="POST" action="profile.php" style="display: inline;">
-                <button type="submit" name="become_musician" class="become-musician-btn">Become a Musician</button>
-            </form>
-        <?php endif; ?>
-
-        <p><strong>Name:</strong> <?= htmlspecialchars($user['name']) ?></p>
-        <p><strong>Username:</strong> <?= htmlspecialchars($user['username']) ?></p>
-        <p><strong>Email:</strong> <?= htmlspecialchars($user['email']) ?></p>
-        <p><strong>Account Created:</strong> <?= htmlspecialchars($user['created_at']) ?></p>
-        <p><strong>Role:</strong> <?= htmlspecialchars($user['role']) ?></p>
-        <?php if ($user['role'] === 'musician'): ?>
-            <p><strong>Rating:</strong> 
-                <?php if ($user['rating'] > 0): ?>
-                    <?= number_format($user['rating'], 1) ?>/5.0
-                <?php else: ?>
-                    No ratings yet
-                <?php endif; ?>
-            </p>
-        <?php endif; ?>
-    </div>
-
-    <?php if ($_SESSION['user']['id'] != $user['id']): ?>
-        <a href="chat.php?user_id=<?= htmlspecialchars($user['id']) ?>">
-            <button type="button">Chat with <?= htmlspecialchars($user['username']) ?></button>
-        </a>
-    <?php endif; ?>
-
-    <div>
-        <a href="logout.php"><button type="button">Logout</button></a>
-    </div>
-
-    <?php if ($userId == $_SESSION['user']['id']): ?>
-    <div>
-        <a href="edit_profile.php">
-            <button type="button">Edit Profile</button>
-        </a>
-    </div>
-    <?php endif; ?>
-    <!-- Manage Genres -->
-    <?php if ($_SESSION['user']['role'] === 'admin'): ?>
-        <div class="admin-section">
-            <h2>Admin Actions</h2>
-            
-            <!-- Remove User -->
-            <div class="admin-action">
-                <form method="POST" action="" onsubmit="return confirm('Are you sure you want to remove this user? This action cannot be undone.');">
-                    <input type="hidden" name="action" value="remove_user">
-                    <input type="hidden" name="user_id" value="<?= htmlspecialchars($userId) ?>">
-                    <button type="submit" name="remove_user" class="danger-button">Remove User</button>
-                </form>
+                    <?php if ($user['role'] === 'client' && $profileUserId === $_SESSION['user']['id']): ?>
+                        <form method="POST" action="profile.php" class="profile-action">
+                            <button type="submit" name="become_musician" class="btn btn-musician">Become a Musician</button>
+                        </form>
+                    <?php endif; ?>
+                    
+                    <div class="profile-details">
+                        <p><span class="detail-label">Email:</span> <?= htmlspecialchars($user['email']) ?></p>
+                        <p><span class="detail-label">Member since:</span> <?= date('F Y', strtotime($user['created_at'])) ?></p>
+                        <p><span class="detail-label">Role:</span> <span class="role-badge"><?= htmlspecialchars($user['role']) ?></span></p>
+                        
+                        <?php if ($user['role'] === 'musician'): ?>
+                            <p><span class="detail-label">Rating:</span> 
+                                <?php if ($user['rating'] > 0): ?>
+                                    <span class="rating"><?= number_format($user['rating'], 1) ?>/5.0</span>
+                                <?php else: ?>
+                                    <span class="rating">No ratings yet</span>
+                                <?php endif; ?>
+                            </p>
+                        <?php endif; ?>
+                    </div>
+                    
+                    <?php if ($musicianProfile): ?>
+                        <div class="musician-details">
+                            <h3>About</h3>
+                            <p class="bio"><?= htmlspecialchars($musicianProfile['bio']) ?></p>
+                            
+                            <p><span class="detail-label">Location:</span> <?= htmlspecialchars($musicianProfile['location']) ?></p>
+                            
+                            <p><span class="detail-label">Genres:</span>
+                                <?php
+                                $genres = json_decode($musicianProfile['genres'], true);
+                                echo $genres ? htmlspecialchars(implode(', ', $genres)) : '—';
+                                ?>
+                            </p>
+                            
+                            <p><span class="detail-label">Instruments:</span>
+                                <?php
+                                $instruments = json_decode($musicianProfile['instruments'], true);
+                                echo $instruments ? htmlspecialchars(implode(', ', $instruments)) : '—';
+                                ?>
+                            </p>
+                        </div>
+                    <?php endif; ?>
+                    
+                    <div class="profile-actions">
+                        <?php if ($_SESSION['user']['id'] != $user['id']): ?>
+                            <a href="chat.php?user_id=<?= htmlspecialchars($user['id']) ?>" class="btn btn-chat">Send Message</a>
+                        <?php endif; ?>
+                        
+                        <?php if ($userId == $_SESSION['user']['id']): ?>
+                            <a href="edit_profile.php" class="btn btn-edit">Edit Profile</a>
+                        <?php endif; ?>
+                        
+                        <a href="logout.php" class="btn btn-logout">Logout</a>
+                    </div>
+                </div>
             </div>
-
-            <!-- Remove Service -->
-            <?php if ($user['role'] === 'musician'): ?>
-                <div class="admin-action">
-                    <h3>Remove Service</h3>
-                    <form method="POST" action="" onsubmit="return confirm('Are you sure you want to remove this service? This action cannot be undone.');">
-                        <input type="hidden" name="action" value="remove_service">
-                        <select name="service_id" required>
-                            <option value="">Select a service</option>
-                            <?php foreach ($services as $service): ?>
-                                <option value="<?= htmlspecialchars($service['id']) ?>">
-                                    <?= htmlspecialchars($service['title']) ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                        <button type="submit" name="remove_service" class="danger-button">Remove Service</button>
-                    </form>
+            
+            <?php if ($_SESSION['user']['role'] === 'admin'): ?>
+                <div class="admin-actions">
+                    <!-- Admin action forms would go here -->
                 </div>
             <?php endif; ?>
-
-            <!-- Manage Genres -->
-            <div class="admin-action">
-                <h3>Manage Genres</h3>
-                <form method="POST" action="">
-                    <label for="new_genre">Add New Genre:</label>
-                    <input type="text" id="new_genre" name="new_genre" placeholder="Enter genre name" required>
-                    <button type="submit" name="add_genre">Add Genre</button>
-                </form>
-
-                <form method="POST" action="" onsubmit="return confirm('Are you sure you want to remove this genre? This action cannot be undone.');">
-                    <input type="hidden" name="action" value="remove_genre">
-                    <select name="genre_id" required>
-                        <option value="">Select a genre</option>
-                        <?php foreach ($genres as $genre): ?>
-                            <option value="<?= htmlspecialchars($genre['id']) ?>">
-                                <?= htmlspecialchars($genre['name']) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                    <button type="submit" name="remove_genre" class="danger-button">Remove Genre</button>
-                </form>
+        </div>
+        
+        <!-- Right Content Section -->
+        <div class="profile-content">
+            <!-- Tab Navigation -->
+            <div class="tab-navigation">
+                <?php if ($user['role'] === 'musician'): ?>
+                    <a href="?id=<?= $profileUserId ?>&tab=ongoing" class="tab <?= $activeTab === 'ongoing' ? 'active' : '' ?>">
+                        Active Services
+                    </a>
+                    <a href="?id=<?= $profileUserId ?>&tab=finished" class="tab <?= $activeTab === 'finished' ? 'active' : '' ?>">
+                        Finished Services
+                    </a>
+                    <a href="?id=<?= $profileUserId ?>&tab=purchased" class="tab <?= $activeTab === 'purchased' ? 'active' : '' ?>">
+                        Purchased Events
+                    </a>
+                <?php else: ?>
+                    <a href="?id=<?= $profileUserId ?>&tab=purchased" class="tab active">
+                        Purchased Events
+                    </a>
+                <?php endif; ?>
+            </div>
+            
+            <!-- Services List -->
+            <div class="services-grid">
+                <?php if (!empty($services)): ?>
+                    <?php foreach ($services as $service): ?>
+                        <div class="service-card">
+                            <h3>
+                                <a href="service.php?id=<?= htmlspecialchars($service['id']) ?>">
+                                    <?= htmlspecialchars($service['title']) ?>
+                                </a>
+                            </h3>
+                            <p class="service-description"><?= htmlspecialchars($service['description']) ?></p>
+                            <div class="service-meta">
+                                <span class="genre"><?= htmlspecialchars($service['genre_name']) ?></span>
+                                <span class="price">€<?= htmlspecialchars($service['price_per_hour']) ?>/hour</span>
+                            </div>
+                            
+                            <?php if ($activeTab === 'purchased'): ?>
+                                <div class="purchase-details">
+                                    <p><span class="detail-label">Purchased:</span> <?= date('M j, Y', strtotime($service['purchase_date'])) ?></p>
+                                    <p><span class="detail-label">Status:</span> 
+                                        <span class="status-<?= $service['purchase_status'] ?>">
+                                            <?= ucfirst($service['purchase_status']) ?>
+                                        </span>
+                                    </p>
+                                    <p><span class="detail-label">Event Date:</span> <?= date('M j, Y', strtotime($service['event_date'])) ?></p>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <div class="no-services">
+                        <p>No services found</p>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
-    <?php endif; ?>
-
-    <div>
-        <a href="homepage.php">
-            <button type="button">Home Page</button>
-        </a>
-    </div>   
-
-    <?php if ($musicianProfile): ?>
-        <p><strong>Bio:</strong> <?= htmlspecialchars($musicianProfile['bio']) ?></p>
-        <p><strong>Location:</strong> <?= htmlspecialchars($musicianProfile['location']) ?></p>
-        <p><strong>Genres:</strong>
-            <?php
-            $genres = json_decode($musicianProfile['genres'], true);
-            echo $genres ? htmlspecialchars(implode(', ', $genres)) : '—';
-            ?>
-        </p>
-        <p><strong>Instruments:</strong>
-            <?php
-            $instruments = json_decode($musicianProfile['instruments'], true);
-            echo $instruments ? htmlspecialchars(implode(', ', $instruments)) : '—';
-            ?>
-        </p>
-    <?php endif; ?>
-
-    <?php if ($user['role'] === 'musician'): ?>
-        <div class="tab-buttons">
-            <a href="?id=<?= $userId ?>&tab=ongoing" class="tab-button <?= $activeTab === 'ongoing' ? 'active' : '' ?>">
-                Active Services
-            </a>
-            <a href="?id=<?= $userId ?>&tab=finished" class="tab-button <?= $activeTab === 'finished' ? 'active' : '' ?>">
-                Finished Services
-            </a>
-            <a href="?id=<?= $userId ?>&tab=purchased" class="tab-button <?= $activeTab === 'purchased' ? 'active' : '' ?>">
-                Purchased Events
-            </a>
-        </div>
-    <?php else: ?>
-        <div class="tab-buttons">
-            <a href="?id=<?= $userId ?>&tab=purchased" class="tab-button active">
-                Purchased Events
-            </a>
-        </div>
-    <?php endif; ?>
-
-    <div class="services-list">
-        <?php if (!empty($services)): ?>
-            <?php foreach ($services as $service): ?>
-                <div class="service-card">
-                    <h3>
-                        <a href="service.php?id=<?= htmlspecialchars($service['id']) ?>">
-                            <?= htmlspecialchars($service['title']) ?>
-                        </a>
-                    </h3>
-                    <p><?= htmlspecialchars($service['description']) ?></p>
-                    <p>Genre: <?= htmlspecialchars($service['genre_name']) ?></p>
-                    <p>Price: €<?= htmlspecialchars($service['price_per_hour']) ?>/hour</p>
-                    <?php if ($activeTab === 'purchased'): ?>
-                        <p>Purchase Date: <?= htmlspecialchars($service['purchase_date']) ?></p>
-                        <p>Status: 
-                            <span style="color: <?= $service['purchase_status'] === 'completed' ? 'green' : 'orange' ?>">
-                                <?= $service['purchase_status'] === 'completed' ? 'Completed' : 'Pending' ?>
-                            </span>
-                        </p>
-                        <p>Event Date: <?= htmlspecialchars($service['event_date']) ?></p>
-                    <?php endif; ?>
-                </div>
-            <?php endforeach; ?>
-        <?php else: ?>
-            <p>No events found.</p>
-        <?php endif; ?>
     </div>
 </body>
 </html>

@@ -21,7 +21,7 @@ class ProfileController {
         $stmt = $this->pdo->prepare("SELECT * FROM users WHERE id = ?");
         $stmt->execute([$userId]);
         return $stmt->fetch(PDO::FETCH_ASSOC);
-    }
+    } 
     
     public function getMusicianProfile($userId) {
         $stmt = $this->pdo->prepare("SELECT * FROM musician_profiles WHERE user_id = ?");
