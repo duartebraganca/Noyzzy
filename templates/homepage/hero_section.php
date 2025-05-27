@@ -3,7 +3,8 @@
         <div class="hero-left">
             <h1>Spin your sound,<br>book your vibe.</h1>
             <h3>Noyzyy connects you with talented performers at a moment's notice</h3>
-            <?php if (is_authenticated() && $_SESSION['user']['role'] === 'musician'): ?>
+            
+            <?php if (isset($_SESSION['user']) && $_SESSION['user']['role'] === 'musician'): ?>
                 <button type="button" id="listServiceBtn" class="list-service-button">List a New Service</button>
             <?php endif; ?>
             

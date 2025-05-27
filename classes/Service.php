@@ -64,6 +64,7 @@ class Service {
             LEFT JOIN genres g ON s.genre_id = g.id
             ORDER BY s.created_at DESC
         ");
+        
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
     
