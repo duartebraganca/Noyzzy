@@ -99,6 +99,9 @@ CREATE TABLE purchases (
     client_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     purchase_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     status TEXT CHECK(status IN ('pending', 'completed')) DEFAULT 'pending',
+    event_date TIMESTAMP NOT NULL,
+    duration INT NOT NULL,
+    location TEXT,
     FOREIGN KEY (service_id) REFERENCES services(id),
     FOREIGN KEY (client_id) REFERENCES users(id)
 );

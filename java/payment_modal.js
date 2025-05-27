@@ -8,6 +8,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const modalServiceId = document.getElementById('modalServiceId');
     const modalDuration = document.getElementById('modalDuration');
 
+    const eventDateInput = document.getElementById('event_date');
+    const dateError = document.getElementById('date-error');
+    let bookedDates = [];
+
     // Close modal when clicking the X
     closeBtn.onclick = function() {
         modal.style.display = "none";
@@ -77,4 +81,31 @@ document.addEventListener('DOMContentLoaded', function() {
         modalDuration.value = duration;
         return true;
     }
-}); 
+
+    // Fetch booked dates when modal opens
+    function fetchBookedDates(serviceId) {
+        fetch('get_booked_dates.php?service_id=' + encodeURIComponent(serviceId))
+            .then(res => res.json())
+            .then(data => {
+                bookedDates = data.booked_dates || [];
+            });
+    }
+
+    // When modal opens, fetch booked dates
+    document.getElementById('paymentModal').addEventListener('show', function() {
+        const serviceId = modalServiceId.value;
+        fetchBookedDates(serviceId);
+    });
+
+    // Validate date before submitting
+    document.getElementById('paymentForm').addEventListener('submit', function(e) {
+        const selectedDate = eventDateInput.value;
+        if (bookedDates.includes(selectedDate)) {
+            dateError.textContent = "This date and time is already booked. Please choose another.";
+            dateError.style.display = "block";
+            e.preventDefault();
+        } else {
+            dateError.style.display = "none";
+        }
+    });
+});

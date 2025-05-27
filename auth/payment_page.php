@@ -9,8 +9,9 @@ $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
 $serviceId = $_GET['service_id'] ?? null;
 $duration = $_GET['duration'] ?? null;
+$eventDate = $_GET['event_date'] ?? null;
 
-if (!$serviceId || !$duration) {
+if (!$serviceId || !$duration || !$eventDate) {
     echo "Missing required parameters.";
     exit();
 }
@@ -58,12 +59,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_payment'])) {
         $duration = $_POST['duration'];
         $totalPrice = ($duration / 60) * $service['price_per_hour'];
 
+        // Before inserting, check if this date is already booked for this service
+        $stmt = $pdo->prepare("SELECT COUNT(*) FROM purchases WHERE service_id = ? AND event_date = ?");
+        $stmt->execute([$serviceId, $eventDate]);
+        if ($stmt->fetchColumn() > 0) {
+            throw new Exception("Selected date is already booked for this service.");
+        }
+
         // Insert into purchases table
         $stmt = $pdo->prepare("
-            INSERT INTO purchases (service_id, client_id, status, purchase_date)
-            VALUES (?, ?, 'pending', datetime('now'))
+            INSERT INTO purchases (service_id, client_id, event_date, duration, location, status, purchase_date)
+            VALUES (?, ?, ?, ?, ?, 'pending', datetime('now'))
         ");
-        $stmt->execute([$serviceId, $_SESSION['user']['id']]);
+        $stmt->execute([$serviceId, $_SESSION['user']['id'], $eventDate, $duration, $location]);
 
         // Mark service as unavailable
         //$stmt = $pdo->prepare("UPDATE services SET available = FALSE WHERE id = ?");
