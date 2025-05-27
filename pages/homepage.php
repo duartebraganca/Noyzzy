@@ -2,44 +2,60 @@
 
 require_once __DIR__ . '/../classes/Service.php';
 require_once __DIR__ . '/../classes/Genre.php';
+require_once __DIR__ . '/../classes/User.php';
 
-session_start(); // Start the session to access user data
+session_start();
 
-$serviceModel = new Service(); //_construct() initializes the PDO connection
-$allServices = $serviceModel->getAllServices(); // Fetch all services with their details, genre, average rating, and associated musicians
+// Track if user is logged in
+$isLoggedIn = isset($_SESSION['user']);
 
-$genreModel = new Genre(); // _construct() initializes the PDO connection
-$genres = $genreModel->getAllGenres(); // Fetch all genres from the database
+// Set up models
+$serviceModel = new Service();
+$genreModel = new Genre();
+$genres = $genreModel->getAllGenres();
 
-$searchResults = [];
+// Determine if we're searching or showing all services
+$isSearchMode = isset($_GET['search']);
+$pageTitle = $isSearchMode ? "Search Results" : "All Services";
 
-if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])) {
-    header("Location: search_results.php?" . http_build_query($_GET));
-    exit();
+// Get appropriate services based on mode
+if ($isSearchMode) {
+    // Process search parameters
+    $searchParams = [
+        'genre' => $_GET['genre'] ?? null,
+        'max_price' => !empty($_GET['max_price']) ? $_GET['max_price'] : null,
+        'min_duration' => !empty($_GET['min_duration']) ? $_GET['min_duration'] : null,
+        'min_rating' => !empty($_GET['min_rating']) ? $_GET['min_rating'] : null,
+    ];
+    $services = $serviceModel->searchServices($searchParams);
+} else {
+    $services = $serviceModel->getAllServices();
 }
 
-// Handle user search
-if (isset($_GET['username'])) {
-    $searchedUsername = $_GET['username'];
-
-    $stmt = $pdo->prepare("SELECT id FROM users WHERE username = ?");
-    $stmt->execute([$searchedUsername]);
-    $user = $stmt->fetch(PDO::FETCH_ASSOC);
-
+// Handle user search from header
+if (isset($_GET['username']) && !empty($_GET['username'])) {
+    $searchedUsername = trim(htmlspecialchars($_GET['username']));
+    $userModel = new User(); // Create a User class if it doesn't exist
+    $user = $userModel->getUserByUsername($searchedUsername);
+    
     if ($user) {
         header("Location: profile.php?id=" . $user['id']);
         exit();
     } else {
-        echo "User not found. Please try again.";
+        $searchError = "User not found: " . $searchedUsername;
     }
 }
 
+// Prepare view data
 $viewData = [
     'genres' => $genres,
-    'allServices' => $allServices,
-    'currentUser' => $_SESSION['user'] ?? null
+    'services' => $services,
+    'isSearchMode' => $isSearchMode,
+    'searchParams' => $searchParams ?? null,
+    'currentUser' => $_SESSION['user'] ?? null,
+    'isLoggedIn' => $isLoggedIn,
+    'searchError' => $searchError ?? null
 ];
-
 ?>
 
 <!DOCTYPE html>
@@ -47,94 +63,54 @@ $viewData = [
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/styles/homepage.css">
+    <link rel="stylesheet" href="../styles/homepage.css">
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../styles/list_service_modal.css?v=1.1">
-    <title>Client Homepage</title>
     <link rel="stylesheet" href="../styles/payment_modal.css">
+    <title><?= $pageTitle ?> - Noyzyy</title>
 </head>
 <body>
     <!-- Header with logo, user search, and actions -->
     <?php require_once __DIR__ . '/../templates/header.php'; ?>
 
-    <!-- Main content area -->
     <div class="main-wrapper">
-        <!-- Hero Section - "Spin your vibe,..."; Band picture; Search Bar  -->
-        <!-- Hero Section calls search_form.php for the  -->
-        <?php require_once __DIR__ . '/../templates/homepage/hero_section.php';?> 
+        <?php if (!$isSearchMode): ?>
+            <!-- Only show hero section on main homepage view -->
+            <?php require_once __DIR__ . '/../templates/homepage/hero_section.php'; ?>
+        <?php else: ?>
+            <!-- For search results, show search form for refinement -->
+            <div class="search-container">
+                <?php require_once __DIR__ . '/../templates/homepage/search_form.php'; ?>
+                
+                <!-- Back button -->
+                <div style="text-align:center; margin: 10px 0;">
+                    <a href="homepage.php">
+                        <button type="button">Back to All Services</button>
+                    </a>
+                </div>
+            </div>
+        <?php endif; ?>
 
-        <!-- All Services Section -->
-        <h2 style="text-align:center;">All Services</h2>
+        <!-- Services Section (either all services or search results) -->
+        <h2 style="text-align:center;"><?= $pageTitle ?></h2>
         <div class="services-container">
-            <?php if (!empty($allServices)): ?>
-                <?php foreach ($allServices as $service): ?>
+            <?php if (!empty($viewData['services'])): ?>
+                <?php foreach ($viewData['services'] as $service): ?>
                     <?php require __DIR__ . '/../templates/homepage/service_card.php'; ?>
                 <?php endforeach; ?>
             <?php else: ?>
-                <p style="text-align:center;">No services available.</p>
+                <p style="text-align:center;">
+                    <?= $isSearchMode ? 'No services match your search criteria.' : 'No services available.' ?>
+                </p>
             <?php endif; ?>
         </div>
     </div>
 
-    <!-- Payment Modal -->
+    <!-- Modals -->
     <?php require_once __DIR__ . '/../templates/modals/payment_modal.php'; ?>
+    <?php require_once __DIR__ . '/../templates/modals/list_service_modal.php'; ?>
 
-    <!-- Search Results Section -->
-    <?php if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])): ?>
-        <h2 style="text-align:center;">Search Results</h2>
-        <div class="services-container">
-            <?php if (!empty($searchResults)): ?>
-
-                <?php foreach ($searchResults as $service): ?>
-                    <div class="service-card">
-                        <h3>
-                            <a href="service.php?id=<?= htmlspecialchars($service['id']) ?>">
-                                <?= htmlspecialchars($service['title']) ?>
-                            </a>
-                        </h3>
-                        <?php
-                        $names = explode(', ', $service['musician_names']);
-                        $ids = explode(',', $service['musician_ids']);
-                        $musicians = [];
-                        for ($i = 0; $i < count($names); $i++) {
-                            if (isset($ids[$i]) && trim($names[$i]) !== '—') {
-                                if ($_SESSION['user']['id'] != $ids[$i]) {
-                                    $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . htmlspecialchars($names[$i]) . '</a>'
-                                        . ' <a href="chat.php?user_id=' . htmlspecialchars($ids[$i]) . '&service_id=' . htmlspecialchars($service['id']) . '"><button type="button">Chat</button></a>';
-                                } else {
-                                    $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . htmlspecialchars($names[$i]) . '</a>';
-                                }
-                            }
-                        }
-                        ?>
-                        <p><strong>Musicians:</strong> <?= $musicians ? implode(', ', $musicians) : '—' ?></p>
-                        <p><?= htmlspecialchars($service['description']) ?></p>
-                        <p>Genre: <?= htmlspecialchars($service['genre']) ?></p>
-                        <p>Price per Hour: €<?= htmlspecialchars($service['price_per_hour']) ?></p>
-
-                        <p>
-                            Average Rating: 
-                            <?php if ($service['avg_rating'] === null): ?>
-                                No Reviews
-                            <?php else: ?>
-                                <?= htmlspecialchars(number_format($service['avg_rating'], 1)) ?>/5
-                            <?php endif; ?>
-                        </p>
-
-                        <p>Min Duration: <?= htmlspecialchars($service['min_duration_minutes']) ?> min</p>
-                        <p>Max Duration: <?= htmlspecialchars($service['max_duration_minutes']) ?> min</p>
-                        <?php if (!empty($service['media_path'])): ?>
-                            <img src="../<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
-                        <?php endif; ?>
-                    </div>
-                <?php endforeach; ?>
-            <?php endif; ?>
-        </div>
-    <?php endif; ?>
-
-    <!-- List Service Modal -->
-    <?php require_once __DIR__ . '/../templates/modals/list_service_modal.php';?>
-
+    <!-- Scripts -->
     <script src="../java/username_search.js"></script>
     <script src="../java/payment.js"></script>
     <script src="../java/payment_modal.js"></script>
