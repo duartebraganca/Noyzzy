@@ -1,268 +1,108 @@
 <?php
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+
 session_start();
+
+require_once __DIR__ . '/../controller/ProfileController.php';
+
+// Check if user is logged in
 if (!isset($_SESSION['user'])) {
     header("Location: login.php");
     exit();
 }
 
-$pdo = new PDO('sqlite:../database/database.db');
-$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$loggedInUserId = $_SESSION['user']['id'];
 
-$userId = null;
-if (isset($_GET['id'])) {
-    $userId = $_GET['id'];
-} elseif (isset($_GET['username'])) {
-    $stmt = $pdo->prepare("SELECT id FROM users WHERE username = ?");
-    $stmt->execute([$_GET['username']]);
-    $userId = $stmt->fetchColumn();
-}
-if (!$userId) {
-    // handle error
-}
-
-$userId = $_GET['id'] ?? $_SESSION['user']['id'];
+// Get the ID of the profile we're viewing (either from URL or default to logged-in user)
+$userId = $_GET['id'] ?? $loggedInUserId;
 $activeTab = $_GET['tab'] ?? 'ongoing';
 
-// Handle admin actions
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && $_SESSION['user']['role'] === 'admin') {
-    if (isset($_POST['action'])) {
-        switch ($_POST['action']) {
-            case 'remove_user':
-                if (isset($_POST['user_id']) && $_POST['user_id'] != $_SESSION['user']['id']) {
-                    try {
-                        // Start transaction
-                        $pdo->beginTransaction();
-                        
-                        // Delete user's services
-                        $stmt = $pdo->prepare("DELETE FROM services WHERE id IN (SELECT service_id FROM service_musicians WHERE musician_id = ?)");
-                        $stmt->execute([$_POST['user_id']]);
-                        
-                        // Delete user's service_musicians entries
-                        $stmt = $pdo->prepare("DELETE FROM service_musicians WHERE musician_id = ?");
-                        $stmt->execute([$_POST['user_id']]);
-                        
-                        // Delete user's purchases
-                        $stmt = $pdo->prepare("DELETE FROM purchases WHERE client_id = ? OR service_id IN (SELECT service_id FROM service_musicians WHERE musician_id = ?)");
-                        $stmt->execute([$_POST['user_id'], $_POST['user_id']]);
-                        
-                        // Delete user's messages
-                        $stmt = $pdo->prepare("DELETE FROM messages WHERE sender_id = ? OR recipient_id = ?");
-                        $stmt->execute([$_POST['user_id'], $_POST['user_id']]);
-                        
-                        // Delete user's musician profile
-                        $stmt = $pdo->prepare("DELETE FROM musician_profiles WHERE user_id = ?");
-                        $stmt->execute([$_POST['user_id']]);
-                        
-                        // Finally, delete the user
-                        $stmt = $pdo->prepare("DELETE FROM users WHERE id = ?");
-                        $stmt->execute([$_POST['user_id']]);
-                        
-                        $pdo->commit();
-                        header("Location: homepage.php?success=user_removed");
-                        exit();
-                    } catch (Exception $e) {
-                        $pdo->rollBack();
-                        echo "<p>Error removing user: " . htmlspecialchars($e->getMessage()) . "</p>";
-                    }
-                }
-                break;
+// Initialize controller 
+$controller = new ProfileController();
 
-            case 'remove_service':
-                if (isset($_POST['service_id'])) {
-                    try {
-                        // Start transaction
-                        $pdo->beginTransaction();
-                        
-                        // Delete service's purchases
-                        $stmt = $pdo->prepare("DELETE FROM purchases WHERE service_id = ?");
-                        $stmt->execute([$_POST['service_id']]);
-                        
-                        // Delete service's musicians
-                        $stmt = $pdo->prepare("DELETE FROM service_musicians WHERE service_id = ?");
-                        $stmt->execute([$_POST['service_id']]);
-                        
-                        // Delete service's messages
-                        $stmt = $pdo->prepare("DELETE FROM messages WHERE service_id = ?");
-                        $stmt->execute([$_POST['service_id']]);
-                        
-                        // Finally, delete the service
-                        $stmt = $pdo->prepare("DELETE FROM services WHERE id = ?");
-                        $stmt->execute([$_POST['service_id']]);
-                        
-                        $pdo->commit();
-                        header("Location: profile.php?id=" . $userId . "&success=service_removed");
-                        exit();
-                    } catch (Exception $e) {
-                        $pdo->rollBack();
-                        echo "<p>Error removing service: " . htmlspecialchars($e->getMessage()) . "</p>";
-                    }
-                }
-                break;
-
-            case 'remove_genre':
-                if (isset($_POST['genre_id'])) {
-                    try {
-                        // Start transaction
-                        $pdo->beginTransaction();
-                        
-                        // Update services to remove genre reference
-                        $stmt = $pdo->prepare("UPDATE services SET genre_id = NULL WHERE genre_id = ?");
-                        $stmt->execute([$_POST['genre_id']]);
-                        
-                        // Delete the genre
-                        $stmt = $pdo->prepare("DELETE FROM genres WHERE id = ?");
-                        $stmt->execute([$_POST['genre_id']]);
-                        
-                        $pdo->commit();
-                        header("Location: profile.php?id=" . $userId . "&success=genre_removed");
-                        exit();
-                    } catch (Exception $e) {
-                        $pdo->rollBack();
-                        echo "<p>Error removing genre: " . htmlspecialchars($e->getMessage()) . "</p>";
-                    }
-                }
-                break;
-        }
+// Get profile data
+try {
+    $user = $controller->getUserProfile($userId);
+    if (!$user) {
+        throw new Exception("User not found");
     }
-}
 
-// Promote to Admin 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['promote_to_admin']) && $_SESSION['user']['role'] === 'admin' && $_SESSION['user']['id'] !== $userId) {
-    $stmt = $pdo->prepare("UPDATE users SET role = 'admin' WHERE id = ?");
-    $stmt->execute([$userId]);
-    header("Location: profile.php?id=$userId");
+    $musicianProfile = ($user['role'] === 'musician') 
+        ? $controller->getMusicianProfile($userId) 
+        : null;
+
+    $services = $controller->getUserServices($userId, $user['role'], $activeTab);
+    $genres = $controller->getAllGenres();
+
+} catch (Exception $e) {
+    // Handle errors gracefully
+    error_log("Profile error: " . $e->getMessage());
+    header("Location: homepage.php?error=profile_error");
     exit();
 }
 
-// Handle adding a new genre
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_genre'])) {
-    $newGenre = trim($_POST['new_genre']);
-    if (!empty($newGenre)) {
-        $stmt = $pdo->prepare("INSERT INTO genres (name) VALUES (?)");
-        try {
-            $stmt->execute([$newGenre]);
-            header("Location: profile.php?id=" . $userId . "&success=genre_added");
-            exit();
-        } catch (PDOException $e) {
-            echo "<p>Error: " . htmlspecialchars($e->getMessage()) . "</p>";
-        }
-    }
-}
-
-// Handle becoming a musician
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['become_musician'])) {
+// Handle POST requests
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
-        $pdo->beginTransaction();
+        $redirectUrl = "profile.php?id=" . $userId;
         
-        // Update user role to musician
-        $stmt = $pdo->prepare("UPDATE users SET role = 'musician' WHERE id = ?");
-        $stmt->execute([$userId]);
+        // Admin actions
+        if ($_SESSION['user']['role'] === 'admin') {
+            if (isset($_POST['action'])) {
+                switch ($_POST['action']) {
+                    case 'remove_user':
+                        if (isset($_POST['user_id']) && $controller->removeUser($_POST['user_id'])) {
+                            header("Location: homepage.php?success=user_removed");
+                            exit();
+                        }
+                        break;
+                        
+                    case 'remove_service':
+                        if (isset($_POST['service_id']) && $controller->removeService($_POST['service_id'])) {
+                            header("Location: $redirectUrl&success=service_removed");
+                            exit();
+                        }
+                        break;
+                        
+                    case 'remove_genre':
+                        if (isset($_POST['genre_id']) && $controller->removeGenre($_POST['genre_id'])) {
+                            header("Location: $redirectUrl&success=genre_removed");
+                            exit();
+                        }
+                        break;
+                }
+            } 
+            elseif (isset($_POST['promote_to_admin'])) {
+                if ($controller->promoteToAdmin($userId)) {
+                    header("Location: $redirectUrl&success=user_promoted");
+                    exit();
+                }
+            }
+            elseif (isset($_POST['add_genre'])) {
+                $newGenre = trim($_POST['new_genre']);
+                if (!empty($newGenre) && $controller->addGenre($newGenre)) {
+                    header("Location: $redirectUrl&success=genre_added");
+                    exit();
+                }
+            }
+        }
         
-        // Create empty musician profile
-        $stmt = $pdo->prepare("INSERT INTO musician_profiles (user_id, bio, location, genres, instruments) VALUES (?, '', '', '[]', '[]')");
-        $stmt->execute([$userId]);
+        // Non-admin actions
+        if (isset($_POST['become_musician']) && $_SESSION['user']['role'] === 'client') {
+            if ($controller->convertToMusician($currentUserId)) {
+                $_SESSION['user']['role'] = 'musician';
+                header("Location: edit_profile.php?success=became_musician");
+                exit();
+            }
+        }
         
-        $pdo->commit();
-        
-        // Update session data
-        $_SESSION['user']['role'] = 'musician';
-        
-        header("Location: edit_profile.php?success=became_musician");
-        exit();
     } catch (Exception $e) {
-        $pdo->rollBack();
-        echo "<p>Error: " . htmlspecialchars($e->getMessage()) . "</p>";
+        error_log("Profile action error: " . $e->getMessage());
+        header("Location: $redirectUrl&error=action_failed");
+        exit();
     }
-}
-
-$stmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");
-$stmt->execute([$userId]);
-$user = $stmt->fetch(PDO::FETCH_ASSOC);
-
-if (!$user) {
-    echo "User not found.";
-    exit();
-}
-
-// Fetch musician profile if user is a musician
-$musicianProfile = null;
-if ($user['role'] === 'musician') {
-    $stmt = $pdo->prepare("SELECT * FROM musician_profiles WHERE user_id = ?");
-    $stmt->execute([$userId]);
-    $musicianProfile = $stmt->fetch(PDO::FETCH_ASSOC);
-}
-
-// Fetch services based on the active tab
-$services = [];
-if ($user['role'] === 'musician') {
-    switch ($activeTab) {
-        case 'ongoing':
-            $stmt = $pdo->prepare("
-                SELECT s.*, g.name as genre_name,
-                    GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ') AS musician_names,
-                    (SELECT COUNT(*) FROM purchases p WHERE p.service_id = s.id) as total_purchases,
-                    (SELECT COUNT(*) FROM purchases p WHERE p.service_id = s.id AND p.status = 'completed') as completed_purchases,
-                    (SELECT COUNT(*) FROM purchases p WHERE p.service_id = s.id AND p.status = 'pending') as pending_purchases
-                FROM services s
-                LEFT JOIN genres g ON s.genre_id = g.id
-                LEFT JOIN service_musicians sm ON s.id = sm.service_id
-                LEFT JOIN users u ON sm.musician_id = u.id
-                WHERE sm.musician_id = ? AND s.available = TRUE
-                GROUP BY s.id
-                ORDER BY s.created_at DESC
-            ");
-            break;
-        case 'finished':
-            $stmt = $pdo->prepare("
-                SELECT s.*, g.name as genre_name,
-                    GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ') AS musician_names,
-                    (SELECT COUNT(*) FROM purchases p WHERE p.service_id = s.id) as total_purchases,
-                    (SELECT COUNT(*) FROM purchases p WHERE p.service_id = s.id AND p.status = 'completed') as completed_purchases,
-                    (SELECT COUNT(*) FROM purchases p WHERE p.service_id = s.id AND p.status = 'pending') as pending_purchases
-                FROM services s
-                LEFT JOIN genres g ON s.genre_id = g.id
-                LEFT JOIN service_musicians sm ON s.id = sm.service_id
-                LEFT JOIN users u ON sm.musician_id = u.id
-                WHERE sm.musician_id = ? AND s.available = FALSE
-                GROUP BY s.id
-                ORDER BY s.created_at DESC
-            ");
-            break;
-        case 'purchased':
-            $stmt = $pdo->prepare("
-                SELECT s.*, g.name as genre_name,
-                    GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ') AS musician_names,
-                    p.purchase_date, p.status as purchase_status, p.event_date
-                FROM purchases p
-                JOIN services s ON p.service_id = s.id
-                LEFT JOIN genres g ON s.genre_id = g.id
-                LEFT JOIN service_musicians sm ON s.id = sm.service_id
-                LEFT JOIN users u ON sm.musician_id = u.id
-                WHERE p.client_id = ?
-                GROUP BY s.id, p.id
-                ORDER BY p.purchase_date DESC
-            ");
-            break;
-    }
-    $stmt->execute([$userId]);
-    $services = $stmt->fetchAll(PDO::FETCH_ASSOC);
-} else {
-    // For clients, show purchased services
-    $stmt = $pdo->prepare("
-        SELECT s.*, g.name as genre_name,
-            GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ') AS musician_names,
-            p.purchase_date, p.status as purchase_status, p.event_date
-        FROM purchases p
-        JOIN services s ON p.service_id = s.id
-        LEFT JOIN genres g ON s.genre_id = g.id
-        LEFT JOIN service_musicians sm ON s.id = sm.service_id
-        LEFT JOIN users u ON sm.musician_id = u.id
-        WHERE p.client_id = ?
-        GROUP BY s.id, p.id
-        ORDER BY p.purchase_date DESC
-    ");
-    $stmt->execute([$userId]);
-    $services = $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 ?>
 <!DOCTYPE html>
@@ -371,11 +211,7 @@ if ($user['role'] === 'musician') {
                     <input type="hidden" name="action" value="remove_genre">
                     <select name="genre_id" required>
                         <option value="">Select a genre</option>
-                        <?php
-                        $stmt = $pdo->query("SELECT id, name FROM genres ORDER BY name ASC");
-                        $genres = $stmt->fetchAll(PDO::FETCH_ASSOC);
-                        foreach ($genres as $genre):
-                        ?>
+                        <?php foreach ($genres as $genre): ?>
                             <option value="<?= htmlspecialchars($genre['id']) ?>">
                                 <?= htmlspecialchars($genre['name']) ?>
                             </option>
