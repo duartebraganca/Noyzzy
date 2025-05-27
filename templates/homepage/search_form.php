@@ -1,3 +1,5 @@
+<?php
+?>
 <section class="search-section">
     <form id="header-search-people" class="form-area" method="GET" action="homepage.php" novalidate autocomplete="off">
         <!-- Hidden field to indicate search mode -->
