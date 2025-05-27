@@ -1,48 +1,20 @@
 <?php
 
-session_start();
+require_once __DIR__ . '/../classes/Service.php';
+require_once __DIR__ . '/../classes/Genre.php';
 
-$pdo = new PDO('sqlite:../database/database.db');
-$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+session_start(); // Start the session to access user data
 
-// Fetch all genres
-$stmt = $pdo->query("SELECT id, name FROM genres ORDER BY name ASC");
-$genres = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$serviceModel = new Service(); //_construct() initializes the PDO connection
+$allServices = $serviceModel->getAllServices(); // Fetch all services with their details, genre, average rating, and associated musicians
 
-// Main query: fetch all services and associated musicians
-$stmt = $pdo->query("
-    SELECT 
-        s.id, 
-        s.title, 
-        s.description, 
-        g.name AS genre, 
-        s.price_per_hour, 
-        s.min_duration_minutes,
-        s.max_duration_minutes,
-        s.media_path, 
-        (SELECT AVG(r.rating) FROM reviews r WHERE r.service_id = s.id) AS avg_rating,
-        -- Subquery for musician names
-        COALESCE((
-            SELECT GROUP_CONCAT(u.name || ' (' || u.username || ')', ', ')
-            FROM service_musicians sm
-            JOIN users u ON sm.musician_id = u.id
-            WHERE sm.service_id = s.id
-        ), '—') AS musician_names,
-        -- Subquery for musician ids
-        (
-            SELECT GROUP_CONCAT(u.id, ',')
-            FROM service_musicians sm
-            JOIN users u ON sm.musician_id = u.id
-            WHERE sm.service_id = s.id
-        ) AS musician_ids
-    FROM services s
-    LEFT JOIN genres g ON s.genre_id = g.id
-    ORDER BY s.created_at DESC
-");
-$allServices = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$genreModel = new Genre(); // _construct() initializes the PDO connection
+$genres = $genreModel->getAllGenres(); // Fetch all genres from the database
 
-// Filter query
+
+
 $searchResults = [];
+
 if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['search'])) {
     header("Location: search_results.php?" . http_build_query($_GET));
     exit();

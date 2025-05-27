@@ -1,3 +1,4 @@
+<?php
 /**
  * Class "Service"
  *
@@ -13,8 +14,7 @@
  * Methods:
  * 
  * __construct():
- *     Initializes the Service class by creating a PDO connection to the SQLite database
- *     and setting error mode to exception.
+ *     Initializes the Service class by creating a PDO connection to the SQLite database.
  *
  * getAllServices():
  *     Retrieves all services from the database, including their details, genre, average rating,
@@ -28,7 +28,6 @@
  *     Returns the user ID corresponding to the provided username, or false if not found.
  */
 
-<?php
 class Service {
     private $pdo;
     
