@@ -68,69 +68,7 @@ $viewData = [
         <div class="services-container">
             <?php if (!empty($allServices)): ?>
                 <?php foreach ($allServices as $service): ?>
-                    <div class="service-card">
-                        <h3>
-                            <a href="service.php?id=<?= htmlspecialchars($service['id']) ?>">
-                                <?= htmlspecialchars($service['title']) ?>
-                            </a>
-                        </h3>
-                        <?php
-                        $names = explode(', ', $service['musician_names']);
-                        $ids = explode(',', $service['musician_ids']);
-                        $musicians = [];
-                        for ($i = 0; $i < count($names); $i++) {
-                            if (isset($ids[$i]) && trim($names[$i]) !== '—') {
-                                if ($_SESSION['user']['id'] != $ids[$i]) {
-                                    $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . htmlspecialchars($names[$i]) . '</a>'
-                                        . ' <a href="chat.php?user_id=' . htmlspecialchars($ids[$i]) . '&service_id=' . htmlspecialchars($service['id']) . '"><button type="button">Chat</button></a>';
-                                } else {
-                                    $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . htmlspecialchars($names[$i]) . '</a>';
-                                }
-                            }
-                        }
-                        ?>
-                        <p><strong>Musicians:</strong> <?= $musicians ? implode(', ', $musicians) : '—' ?></p>
-                        <p><?= htmlspecialchars($service['description']) ?></p>
-                        <p>Genre: <?= htmlspecialchars($service['genre']) ?></p>
-                        <?php
-                            $customOffer = null;
-                            $isAuthor = in_array($_SESSION['user']['id'], $ids);
-                            if ($isAuthor || $_SESSION['user']['id'] != $ids[0]) {
-                                $stmt = $pdo->prepare("SELECT offer_amount FROM custom_offers WHERE service_id = ? AND (recipient_id = ? OR sender_id = ?) AND status = 'accepted' ORDER BY created_at DESC LIMIT 1");
-                                $stmt->execute([$service['id'], $_SESSION['user']['id'], $_SESSION['user']['id']]);
-                                $customOffer = $stmt->fetchColumn();
-                            }
-                        ?>
-                        <p>Price per Hour: €<?= htmlspecialchars($customOffer !== false && $customOffer !== null ? $customOffer : $service['price_per_hour']) ?></p>
-                        <p>
-                          Average Rating: 
-                          <?php if ($service['avg_rating'] === null): ?>
-                              No Reviews
-                          <?php else: ?>
-                              <?= htmlspecialchars(number_format($service['avg_rating'], 1)) ?>/5
-                          <?php endif; ?>
-                        </p>
-                        <p>Min Duration: <?= htmlspecialchars($service['min_duration_minutes']) ?> min</p>
-                        <p>Max Duration: <?= htmlspecialchars($service['max_duration_minutes']) ?> min</p>
-                        <?php if (!empty($service['media_path'])): ?>
-                            <img src="../<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
-                        <?php endif; ?>
-                        <?php
-                        if ($isAuthor) {
-                            echo '<a href="service_chat_inbox.php?service_id=' . htmlspecialchars($service['id']) . '"><button type="button">View Service Chats</button></a>';
-                        }
-                        ?>
-                        <?php if (!$isAuthor): ?>
-                            <button type="button" class="simulate-payment-btn" 
-                                    data-service-id="<?= htmlspecialchars($service['id']) ?>"
-                                    data-price-per-hour="<?= htmlspecialchars($customOffer !== false && $customOffer !== null ? $customOffer : $service['price_per_hour']) ?>"
-                                    data-min-duration="<?= htmlspecialchars($service['min_duration_minutes']) ?>"
-                                    data-max-duration="<?= htmlspecialchars($service['max_duration_minutes']) ?>">
-                                Simulate Payment
-                            </button>
-                        <?php endif; ?>
-                        <span class="payment-status" id="payment-status-<?= htmlspecialchars($service['id']) ?>"></span>
-                    </div>
+                    <?php require __DIR__ . '/../templates/homepage/service_card.php'; ?>
                 <?php endforeach; ?>
             <?php else: ?>
                 <p style="text-align:center;">No services available.</p>
