@@ -111,9 +111,9 @@ $viewData = [
     <?php require_once __DIR__ . '/../templates/modals/list_service_modal.php'; ?>
 
     <!-- Scripts -->
-    <script src="../java/username_search.js"></script>
-    <script src="../java/payment.js"></script>
-    <script src="../java/payment_modal.js"></script>
-    <script src="../java/list_service_modal.js"></script>
+    <script src="../assets/js/username_search.js"></script>
+    <script src="../assets/js/payment.js"></script>
+    <script src="../assets/js/payment_modal.js"></script>
+    <script src="../assets/js/list_service_modal.js"></script>
 </body>
 </html>
