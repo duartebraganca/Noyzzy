@@ -63,15 +63,14 @@ $viewData = [
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../styles/homepage.css">
+    <link rel="stylesheet" href="../assets/css/homepage.css">
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../styles/list_service_modal.css?v=1.1">
     <link rel="stylesheet" href="../styles/payment_modal.css">
     <title><?= $pageTitle ?> - Noyzyy</title>
 </head>
 <body>
     <!-- Header with logo, user search, and actions -->
-    <?php require_once __DIR__ . '/../templates/header.php'; ?>
+    <?php require_once __DIR__ . '/../templates/layout/header.php'; ?>
 
     <div class="main-wrapper">
         <?php if (!$isSearchMode): ?>
@@ -96,7 +95,7 @@ $viewData = [
         <div class="services-container">
             <?php if (!empty($viewData['services'])): ?>
                 <?php foreach ($viewData['services'] as $service): ?>
-                    <?php require __DIR__ . '/../templates/homepage/service_card.php'; ?>
+                    <?php require __DIR__ . '/../templates/ultimate_service_card.php'; ?>
                 <?php endforeach; ?>
             <?php else: ?>
                 <p style="text-align:center;">
@@ -111,9 +110,9 @@ $viewData = [
     <?php require_once __DIR__ . '/../templates/modals/list_service_modal.php'; ?>
 
     <!-- Scripts -->
-    <script src="../java/username_search.js"></script>
-    <script src="../java/payment.js"></script>
-    <script src="../java/payment_modal.js"></script>
-    <script src="../java/list_service_modal.js"></script>
+    <script src="../assets/js/username_search.js"></script>
+    <script src="../assets/js/payment.js"></script>
+    <script src="../assets/js/payment_modal.js"></script>
+    <script src="../assets/js/list_service_modal.js"></script>
 </body>
 </html>

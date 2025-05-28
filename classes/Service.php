@@ -139,5 +139,32 @@ class Service {
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
         return $result ? $result['id'] : false;
     }
+
+    /**
+     * Get reviews for a service
+     * @param int $serviceId
+     * @return array
+     */
+    public function getReviews($serviceId) {
+        $stmt = $this->pdo->prepare("
+            SELECT r.*, u.name as client_name
+            FROM reviews r
+            JOIN users u ON r.client_id = u.id
+            WHERE r.service_id = ?
+            ORDER BY r.created_at DESC
+            LIMIT 3
+        ");
+        $stmt->execute([$serviceId]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Attach reviews to a service array
+     * @param array $service
+     * @return array
+     */
+    public function attachReviews($service) {
+        $service['reviews'] = $this->getReviews($service['id']);
+        return $service;
+    }
 }
-    

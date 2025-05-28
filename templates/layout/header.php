@@ -1,5 +1,11 @@
 <?php
+// Determine current page
+$currentPage = basename($_SERVER['PHP_SELF']);
 ?>
+<head>
+    <link rel="stylesheet" href="../assets/css/layout/header.css">
+    <link rel="stylesheet" href="../assets/css/list_service_modal.css">
+</head>
 <header>
     <div class="logo">Noyzzy</div>
     <div class="header-right">
@@ -13,8 +19,13 @@
             </div>
         <?php endif; ?>
         <div class="actions">
-            <a href="profile.php">Profile/Login</a>
-            <?php if (isset($viewData['currentUser']) && $viewData['currentUser']['role'] === 'musician'): ?>
+            <?php if ($currentPage === 'profile.php'): ?>
+                <a href="homepage.php">Back to Homepage</a>
+            <?php else: ?>
+                <a href="profile.php">Profile/Login</a>
+            <?php endif; ?>
+            
+            <?php if (isset($_SESSION['user']) && $_SESSION['user']['role'] === 'musician'): ?>
                 <button type="button" id="listServiceBtn">List a New Service</button>
             <?php endif; ?>
         </div>

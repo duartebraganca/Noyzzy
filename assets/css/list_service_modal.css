@@ -53,7 +53,7 @@
 }
 
 #listServiceForm .form-columns {
-    display: flex;
+    display: flex;   
     gap: 2rem;
 }
 

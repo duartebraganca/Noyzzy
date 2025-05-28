@@ -3,8 +3,8 @@ class User {
     private $pdo;
     
     public function __construct() {
-        require_once __DIR__ . '/../database/connection.php';
-        $this->pdo = getDatabaseConnection();
+        $this->pdo = new PDO('sqlite:' . __DIR__ . '/../database/database.db');
+        $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     }
     
     public function getUserByUsername($username) {
