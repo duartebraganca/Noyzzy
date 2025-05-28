@@ -95,7 +95,7 @@ $viewData = [
         <div class="services-container">
             <?php if (!empty($viewData['services'])): ?>
                 <?php foreach ($viewData['services'] as $service): ?>
-                    <?php require __DIR__ . '/../templates/homepage/service_card.php'; ?>
+                    <?php require __DIR__ . '/../templates/ultimate_service_card.php'; ?>
                 <?php endforeach; ?>
             <?php else: ?>
                 <p style="text-align:center;">
