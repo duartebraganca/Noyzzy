@@ -10,84 +10,6 @@ body {
     height: 100vh;
 }
 
-header {
-    background: linear-gradient(90deg, #c34542, #dfe09d);
-    color: white;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1rem 2rem;
-    border-bottom-left-radius: 20px;
-    border-bottom-right-radius: 20px;
-}
-
-.header-right {
-    display: flex;
-    align-items: center;
-}
-
-
-header .logo {
-  font-size: 1.5rem;
-  font-weight: bold;
-  letter-spacing: 1px;
-}
-
-header .actions {
-  display: flex;
-  gap: 1rem;
-}
-
-header .actions a, header .actions button {
-  background: none;
-  border: none;
-  color: white;
-  font-size: 1.2rem;
-  cursor: pointer;
-}
-
-.search-section {
-  display: flex; /* Ensure flex is active */
-  justify-content: right;
-  align-items: center;
-  margin: 2rem 0;
-}
-
-.search-box {
-  width: 300px !important; /* Force small width */
-  min-width: 0 !important; /* Prevent flex growth */
-  max-width: 300px !important; /* Hard limit */
-  box-shadow: none;
-  border-radius: 20px;
-  background: #fff;
-  display: flex;
-  align-items: center;
-  flex: none !important; /* Prevent stretching */
-  padding: 0;
-  margin: 0 10px;
-}
-
-.search-box input {
-  width: 100% !important;
-  padding: 0.4rem 0.6rem !important;
-  font-size: 0.9rem !important;
-  border: none;
-  outline: none;
-  background: transparent;
-  flex-shrink: 1;
-}
-
-.search-box button {
-  width: 30% !important;
-  padding: 0 0.5rem !important;
-  font-size: 0.9rem !important;
-  background: transparent;
-  color: #c34542;
-  border: none;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
 .hero-section {
   display: flex;
   justify-content: center;
@@ -309,9 +231,6 @@ header .actions a, header .actions button {
   z-index: 0;
   display: none;
 }
-
-
-
 
 /* Responsive Styles */
 @media (max-width: 767px) {

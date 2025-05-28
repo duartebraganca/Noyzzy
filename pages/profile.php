@@ -116,6 +116,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" href="../assets/css/profile.css">
 </head>
 <body>
+    <?php require_once __DIR__ . '/../templates/layout/header.php'; ?>
     <div class="profile-layout">
         <!-- Left Profile Section -->
         <div class="profile-sidebar">
@@ -258,5 +259,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
         </div>
     </div>
+    <?php require_once __DIR__ . '/../templates/modals/list_service_modal.php'; ?>
+    <script src="../assets/js/list_service_modal.js"></script>
 </body>
 </html>

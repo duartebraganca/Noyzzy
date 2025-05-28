@@ -65,13 +65,12 @@ $viewData = [
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="../styles/homepage.css">
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../styles/list_service_modal.css?v=1.1">
     <link rel="stylesheet" href="../styles/payment_modal.css">
     <title><?= $pageTitle ?> - Noyzyy</title>
 </head>
 <body>
     <!-- Header with logo, user search, and actions -->
-    <?php require_once __DIR__ . '/../templates/header.php'; ?>
+    <?php require_once __DIR__ . '/../templates/layout/header.php'; ?>
 
     <div class="main-wrapper">
         <?php if (!$isSearchMode): ?>
