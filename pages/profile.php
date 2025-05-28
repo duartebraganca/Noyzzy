@@ -124,6 +124,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             <?php if ($_SESSION['user']['role'] === 'admin'): ?>
                 <div class="admin-actions">
+                    
                     <form method="post" action="">
                         <input type="hidden" name="user_id" value="<?= htmlspecialchars($user['id']) ?>">
                         <button type="submit" name="action" value="remove_user" onclick="return confirm('Are you sure you want to remove this user?');">
@@ -178,6 +179,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
         </div>
     </div>
+
     <?php require_once __DIR__ . '/../templates/modals/list_service_modal.php'; ?>
     <script src="../assets/js/list_service_modal.js"></script>
 </body>

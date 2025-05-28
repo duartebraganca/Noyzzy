@@ -29,7 +29,7 @@ class ProfileController {
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
     
-    public function getUserServices($userId, $userRole, $activeTab) {
+    public function getUserServices($userId, $userRole, $activeTab = 'ongoing') {
         if ($userRole === 'musician') {
             switch ($activeTab) {
                 case 'ongoing':
@@ -42,6 +42,12 @@ class ProfileController {
         } else {
             return $this->getPurchasedServices($userId);
         }
+
+        $serviceModel = new Service();
+        foreach ($services as &$service) {
+            $service = $serviceModel->attachReviews($service);
+        }
+        return $services;
     }
     
     private function getMusicianActiveServices($userId) {

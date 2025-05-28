@@ -78,7 +78,6 @@ $showPurchaseDetails = isset($activeTab) && $activeTab === 'purchased';
                     <?php else: ?>
                         <span class="rating">
                             <?= htmlspecialchars(number_format($service['avg_rating'], 1)) ?>/5
-                            <!-- You can add star icons here -->
                         </span>
                     <?php endif; ?>
                 </div>
@@ -133,7 +132,29 @@ $showPurchaseDetails = isset($activeTab) && $activeTab === 'purchased';
                     data-max-duration="<?= htmlspecialchars($service['max_duration_minutes'] ?? $service['min_duration_minutes']) ?>">
                 Simulate Payment
             </button>
+        <?php else: // Show reviews on profile page ?>
+            <div class="service-reviews">
+                <h4>Recent Reviews</h4>
+                <?php if (isset($service['reviews']) && count($service['reviews']) > 0): ?>
+                    <div class="reviews-list">
+                        <?php foreach ($service['reviews'] as $review): ?>
+                            <div class="review-item">
+                                <div class="review-header">
+                                    <span class="review-author"><?= htmlspecialchars($review['client_name']) ?></span>
+                                    <span class="review-rating">
+                                        <?= str_repeat('★', (int)$review['rating']) . str_repeat('☆', 5 - (int)$review['rating']) ?>
+                                    </span>
+                                </div>
+                                <p class="review-comment"><?= htmlspecialchars($review['comment']) ?></p>
+                                <span class="review-date"><?= date('M j, Y', strtotime($review['created_at'])) ?></span>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php else: ?>
+                    <p class="no-reviews">No reviews yet</p>
+                <?php endif; ?>
+                <a href="service.php?id=<?= htmlspecialchars($service['id']) ?>" class="view-service-link">View Service Details</a>
+            </div>
         <?php endif; ?>
-        <span class="payment-status" id="payment-status-<?= htmlspecialchars($service['id']) ?>"></span>
     </div>
 </div>
