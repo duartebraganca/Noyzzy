@@ -1,3 +1,5 @@
+<link rel="stylesheet" href="../assets/css/layout/service_card.css">
+
 <?php
 // Process musician data for display
 $names = explode(', ', $service['musician_names']);

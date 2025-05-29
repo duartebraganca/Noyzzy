@@ -29,7 +29,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <!DOCTYPE html>
 <html>
 <head>
-    <link rel="stylesheet" href="../styles/login_reg.css">
+    <link rel="stylesheet" href="../assets/css/login_reg.css">
     <title>Login</title>
 </head>
 <body>
