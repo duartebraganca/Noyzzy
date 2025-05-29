@@ -12,9 +12,9 @@ for ($i = 0; $i < count($names); $i++) {
         if (isset($_SESSION['user']) && $_SESSION['user']['id'] != $ids[$i]) {
             $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . 
                 htmlspecialchars($names[$i]) . '</a>' .
-                ' <a class="chat-btn" href="chat.php?user_id=' . htmlspecialchars($ids[$i]) . 
+                ' <a href="chat.php?user_id=' . htmlspecialchars($ids[$i]) . 
                 '&service_id=' . htmlspecialchars($service['id']) . 
-                '"><i class="fa fa-comment"></i></a>';
+                '"><button type="button">Chat</button></a>';
         } else {
             $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . 
                 htmlspecialchars($names[$i]) . '</a>';
@@ -30,6 +30,8 @@ if (isset($_SESSION['user'])) {
 
 // Check if we're showing purchase details (profile page case)
 $showPurchaseDetails = isset($activeTab) && $activeTab === 'purchased';
+// Detect if we're on a profile page
+$isProfilePage = basename($_SERVER['PHP_SELF']) === 'profile.php';
 ?>
 
 <div class="service-card">
@@ -48,6 +50,22 @@ $showPurchaseDetails = isset($activeTab) && $activeTab === 'purchased';
             </div>
         <?php endif; ?>
     </div>
+    
+    <!-- These hidden paragraphs will match the structure expected by payment_modal.js -->
+    <p style="display:none;"><strong>Musicians:</strong> <?= $musicians ? implode(', ', $musicians) : '—' ?></p>
+    <p style="display:none;"><?= htmlspecialchars($service['description']) ?></p>
+    <p style="display:none;">Genre: <?= htmlspecialchars($service['genre'] ?? $service['genre_name'] ?? '—') ?></p>
+    <p style="display:none;">Price per Hour: €<?= htmlspecialchars($service['price_per_hour']) ?></p>
+    <p style="display:none;">
+        Average Rating: 
+        <?php if (empty($service['avg_rating'])): ?>
+            No Reviews
+        <?php else: ?>
+            <?= htmlspecialchars(number_format($service['avg_rating'], 1)) ?>/5
+        <?php endif; ?>
+    </p>
+    <p style="display:none;">Min Duration: <?= htmlspecialchars($service['min_duration_minutes']) ?> min</p>
+    <p style="display:none;">Max Duration: <?= htmlspecialchars($service['max_duration_minutes']) ?> min</p>
     
     <!-- Card Content -->
     <div class="service-card-content">
@@ -116,16 +134,12 @@ $showPurchaseDetails = isset($activeTab) && $activeTab === 'purchased';
     
     <!-- Card Footer with Actions -->
     <div class="service-card-footer">
-        <?php 
-        // Detect if we're on a profile page
-        $isProfilePage = basename($_SERVER['PHP_SELF']) === 'profile.php';
-        
-        if ($isAuthor): ?>
+        <?php if ($isAuthor): ?>
             <a href="service_chat_inbox.php?service_id=<?= htmlspecialchars($service['id']) ?>" class="action-button primary-button">
                 View Service Chats
             </a>
         <?php elseif (!$isProfilePage): // Only show simulate payment if NOT on profile page ?>
-            <button type="button" class="action-button primary-button simulate-payment-btn" 
+            <button type="button" class="simulate-payment-btn" 
                     data-service-id="<?= htmlspecialchars($service['id']) ?>"
                     data-price-per-hour="<?= htmlspecialchars($service['price_per_hour']) ?>"
                     data-min-duration="<?= htmlspecialchars($service['min_duration_minutes']) ?>"
@@ -157,4 +171,5 @@ $showPurchaseDetails = isset($activeTab) && $activeTab === 'purchased';
             </div>
         <?php endif; ?>
     </div>
+    <span class="payment-status" id="payment-status-<?= htmlspecialchars($service['id']) ?>"></span>
 </div>
