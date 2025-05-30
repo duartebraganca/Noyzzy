@@ -84,6 +84,23 @@
             $stmt->execute([$serviceId, $senderId, $recipientId, $recipientId, $senderId]);
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
+        
+        /**
+         * Check if a user is the author of a service
+         * 
+         * @param int $serviceId The service ID
+         * @param int $userId The user ID
+         * @return bool Whether the user is an author of the service
+         */
+        public function checkServiceAuthor($serviceId, $userId) {
+            $stmt = $this->pdo->prepare("
+                SELECT 1 FROM service_musicians 
+                WHERE service_id = ? AND musician_id = ?
+            ");
+            
+            $stmt->execute([$serviceId, $userId]);
+            return $stmt->fetchColumn() ? true : false;
+        }
     }
     ?>
 </body>

@@ -19,7 +19,7 @@ if (!$serviceId) {
 $stmt = $pdo->prepare("SELECT 1 FROM service_musicians WHERE service_id = ? AND musician_id = ?");
 $stmt->execute([$serviceId, $userId]);
 if (!$stmt->fetch()) {
-    echo "You are not an author of this service.";
+    header("Location: chat.php?service_id=" . urlencode($serviceId));
     exit();
 }
 

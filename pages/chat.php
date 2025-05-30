@@ -50,6 +50,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // Get data for display
 $messages = $controller->getMessages($senderId, $recipientId, $serviceId);
 $offers = $controller->getOffers($serviceId, $senderId, $recipientId);
+
+// Determine if current user is an author of the service
+$isAuthor = false;
+if ($serviceId) {
+    // Use the controller to check if the user is a service author
+    $isAuthor = $controller->checkServiceAuthor($serviceId, $senderId);
+}
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
