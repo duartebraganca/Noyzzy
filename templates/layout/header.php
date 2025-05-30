@@ -25,7 +25,7 @@ $currentPage = basename($_SERVER['PHP_SELF']);
                 <a href="profile.php">Profile/Login</a>
             <?php endif; ?>
             
-            <?php if (isset($_SESSION['user']) && $_SESSION['user']['role'] === 'musician'): ?>
+            <?php if (isset($_SESSION['user']) && $_SESSION['user']['role'] === 'musician' && $currentPage != 'edit_profile.php'): ?>
                 <button type="button" id="listServiceBtn">List a New Service</button>
             <?php endif; ?>
         </div>
