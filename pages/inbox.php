@@ -108,10 +108,8 @@ $conversations = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <div class="conversations-list">
             <?php if (empty($conversations)): ?>
                 <div class="no-conversations">
-                    <div class="no-conversations-icon">💬</div>
                     <p>No conversations yet for this service.</p>
                     <p>Users will appear here once they message you or send offers.</p>
-                    <button class="action-btn" onclick="location.href='homepage.php'">Back to Home</button>
                 </div>
             <?php else: ?>
                 <?php foreach ($conversations as $conv): 
