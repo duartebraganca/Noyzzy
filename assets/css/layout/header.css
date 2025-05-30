@@ -76,3 +76,28 @@ header .actions a, header .actions button {
     flex-shrink: 0;
 }
 
+
+#username_suggestions {
+  position: absolute;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  z-index: 1000;
+  max-height: 200px;
+  overflow-y: auto;
+  width: 100%;
+  min-width: 180px;
+}
+
+#username_suggestions div {
+  padding: 8px 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+  color: #222;
+}
+
+#username_suggestions div:hover {
+    background: #f0f0f0;
+}
+

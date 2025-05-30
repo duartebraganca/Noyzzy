@@ -1,8 +1,8 @@
 document.addEventListener('DOMContentLoaded', function () {
     const input = document.getElementById('username_search');
     const suggestions = document.getElementById('username_suggestions');
-    const goBtn = document.getElementById('go_to_profile');
-
+    const goBtn = document.querySelector('.search-box button[type="submit"]');
+    
     input.addEventListener('input', function () {
         const query = input.value.trim();
         if (!query) {
@@ -38,12 +38,13 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    goBtn.onclick = function () {
+    document.querySelector('.search-box').addEventListener('submit', function(e) {
+        e.preventDefault();
         const username = input.value.trim();
         if (username) {
             window.location.href = "?username=" + encodeURIComponent(username);
         }
-    };
+    });
 
     // press enter to trigger the search
     input.addEventListener('keydown', function (e) {

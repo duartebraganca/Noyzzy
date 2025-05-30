@@ -10,7 +10,10 @@ $currentPage = basename($_SERVER['PHP_SELF']);
     <div class="logo">Noyzzy</div>
     <div class="header-right">
         <form class="search-box" method="GET" action="homepage.php">
-            <input type="text" name="username" placeholder="Search for a user" required>
+            <div style="position:relative; max-width:300px;">
+                <input type="text" id="username_search" name="username" placeholder="Search for a user" required autocomplete="off">
+                <div id="username_suggestions" style="display:none;"></div>
+            </div>
             <button type="submit">Search</button>
         </form>
         <?php if (isset($viewData['searchError'])): ?>
