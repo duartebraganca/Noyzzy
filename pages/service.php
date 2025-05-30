@@ -137,7 +137,7 @@ if (
 <head>
     <meta charset="UTF-8">
     <title><?= htmlspecialchars($service['title']) ?> - Service Details</title>
-    <link rel="stylesheet" href="../styles/list_service_modal.css">
+    <link rel="stylesheet" href="../assets/css/list_service_modal.css">
 </head>
 <body>
     <h1><?= htmlspecialchars($service['title']) ?></h1>
@@ -344,7 +344,7 @@ if (
         </div>
     </div>
 
-    <script src="../java/username_search.js"></script>
-    <script src="../java/list_service_modal.js"></script>
+    <script src="../assets/js/username_search.js"></script>
+    <script src="../assets/js/list_service_modal.js"></script>
 </body>
 </html>

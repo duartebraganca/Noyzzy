@@ -170,6 +170,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <!-- Right Content Section -->
         <div class="profile-content">
             <!-- Tab Navigation -->
+            <?php $profileUserId = $user['id']; ?>
             <?php include __DIR__ . '/../templates/profile/tab.php'; ?>
             
             <!-- Services List -->
