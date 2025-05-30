@@ -1,13 +1,5 @@
 <?php
-/**
- * Class Genre
- *
- * Handles operations related to genres in the application.
- * Establishes a connection to the SQLite database and provides methods
- * to retrieve genre information.
- *
- * 
- */
+
 class Genre {
     private $pdo;
     

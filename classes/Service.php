@@ -1,43 +1,4 @@
 <?php
-/**
- * Class "Service"
- *
- * Handles operations related to musical services, including fetching service details,
- * retrieving custom offers, and resolving user IDs by username.
- *
- * Responsibilities:
- * - Establishes a connection to the SQLite database.
- * - Provides methods to retrieve all available services with associated metadata.
- * - Retrieves the latest accepted custom offer for a specific service and user.
- * - Resolves a user's ID based on their username.
- *
- * Methods:
- * 
- * __construct():
- *     Initializes the Service class by creating a PDO connection to the SQLite database.
- *
- * getAllServices():
- *     Retrieves all services from the database, including their details, genre, average rating,
- *     associated musicians' names and IDs, and orders them by creation date (most recent first).
- *
- * buildBaseServiceQuery():
- *     Constructs the base SQL SELECT query for fetching service information, including
- *     service details, genre, average rating, and associated musicians. This query is
- *     used as a foundation for more specific queries (e.g., with filters or ordering).
- *
- * searchServices($criteria):
- *     Searches for services based on provided criteria such as genre, maximum price,
- *     minimum duration, and minimum rating. Dynamically builds the WHERE clause and
- *     executes the query with the appropriate parameters, returning matching services
- *     ordered by average rating and creation date.
- *
- * getCustomOffer($serviceId, $userId):
- *     Fetches the most recent accepted custom offer amount for a given service and user,
- *     considering both sender and recipient roles.
- *
- * getUserIdByUsername($username):
- *     Returns the user ID corresponding to the provided username, or false if not found.
- */
 
 class Service {
     private $pdo;

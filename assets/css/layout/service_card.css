@@ -148,6 +148,19 @@
     margin-top: 15px;
 }
 
+/* Center the View Service Details button on profile page */
+.service-card-footer.centered-footer {
+    display: flex;
+    justify-content: center;
+}
+
+.centered-button {
+    margin: 0 auto;
+    text-align: center;
+    min-width: 180px;
+    /* Make it the same size as other buttons */
+}
+
 .action-button,
 .simulate-payment-btn {
     padding: 10px 18px;
