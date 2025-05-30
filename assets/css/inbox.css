@@ -21,51 +21,6 @@ body {
     overflow: hidden;
 }
 
-/* Header styles */
-.header {
-    background: linear-gradient(90deg, #c34542 0%, #dfe09d 100%);
-    color: white;
-    padding: 20px;
-    text-align: center;
-    position: relative;
-}
-
-.header h1 {
-    font-size: 1.8rem;
-    font-weight: 500;
-    margin-bottom: 5px;
-}
-
-.service-id {
-    background: rgba(255, 255, 255, 0.2);
-    padding: 5px 12px;
-    border-radius: 20px;
-    display: inline-block;
-    font-size: 0.9rem;
-}
-
-.back-btn {
-    position: absolute;
-    left: 20px;
-    top: 50%;
-    transform: translateY(-50%);
-    background: rgba(255, 255, 255, 0.2);
-    border: none;
-    color: white;
-    padding: 8px 15px;
-    border-radius: 20px;
-    cursor: pointer;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    transition: all 0.3s ease;
-}
-
-.back-btn:hover {
-    background: rgba(255, 255, 255, 0.3);
-    transform: translateY(-50%) translateX(-2px);
-}
-
 /* Inbox header */
 .inbox-header {
     padding: 15px 20px;
@@ -223,20 +178,20 @@ body {
         font-size: 1.4rem;
         padding-right: 60px;
     }
-    
+
     .conversation {
         padding: 15px;
     }
-    
+
     .conversation-header {
         flex-direction: column;
     }
-    
+
     .timestamp {
         margin-left: 0;
         margin-top: 5px;
     }
-    
+
     .interaction-stats {
         flex-direction: column;
         gap: 5px;

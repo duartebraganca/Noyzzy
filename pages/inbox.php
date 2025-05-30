@@ -97,6 +97,7 @@ $conversations = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <h1>Service Conversations</h1>
             <div class="service-id">Service #<?= htmlspecialchars($serviceId) ?></div>
             <link rel="stylesheet" href="../assets/css/inbox.css">
+            <link rel="stylesheet" href="../assets/css/chat_header.css">
         </div>
         
         <div class="inbox-header">

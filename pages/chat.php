@@ -66,6 +66,7 @@ if ($serviceId) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chat with <?= htmlspecialchars($recipientUsername) ?></title>
     <link rel="stylesheet" href="../assets/css/chat.css">
+    <link rel="stylesheet" href="../assets/css/chat_header.css">
 </head>
 <body>
     <div class="chat-container">
