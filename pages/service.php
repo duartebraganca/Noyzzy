@@ -138,41 +138,122 @@ if (
     <meta charset="UTF-8">
     <title><?= htmlspecialchars($service['title']) ?> - Service Details</title>
     <link rel="stylesheet" href="../assets/css/list_service_modal.css">
+    <link rel="stylesheet" href="../assets/css/service_details.css">
 </head>
 <body>
-    <h1><?= htmlspecialchars($service['title']) ?></h1>
-    <p><strong>Description:</strong> <?= htmlspecialchars($service['description']) ?></p>
-    <p><strong>Genre:</strong> <?= htmlspecialchars($service['genre_name']) ?></p>
-    <p><strong>Price per Hour:</strong> €<?= htmlspecialchars($service['price_per_hour']) ?></p>
-    <p><strong>Min Duration:</strong> <?= htmlspecialchars($service['min_duration_minutes']) ?> min</p>
-    <p><strong>Max Duration:</strong> <?= htmlspecialchars($service['max_duration_minutes']) ?> min</p>
-    <p><strong>Available:</strong> <?= $service['available'] ? 'Yes' : 'No' ?></p>
-    <p><strong>Created At:</strong> <?= htmlspecialchars($service['created_at']) ?></p>
-    <?php if (!empty($service['media_path'])): ?>
-        <img src="../<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
-    <?php endif; ?>
-    <?php
-    $names = explode(', ', $service['musician_names']);
-    $ids = explode(',', $service['musician_ids']);
-    $musicians = [];
-    for ($i = 0; $i < count($names); $i++) {
-        if (isset($ids[$i]) && trim($names[$i]) !== '—') {
-            $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . htmlspecialchars($names[$i]) . '</a>';
-        }
-    }
-    ?>
-    <p><strong>Musicians:</strong> <?= $musicians ? implode(', ', $musicians) : '—' ?></p>
-
-    <div>
+     <div class="service-container">
+        <div class="service-header">
+            <div class="header-container">
+                <h1><?= htmlspecialchars($service['title']) ?></h1>
+                <p><strong>Available:</strong> <?= $service['available'] ? 'Yes' : 'No' ?></p>
+                <p><strong>Created At:</strong> <?= htmlspecialchars($service['created_at']) ?></p>
+                <?php if (!empty($service['media_path'])): ?>
+                    <img src="../<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
+                <?php endif; ?>
+            </div>
+        </div>
+        <div class="navigation-buttons">
         <a href="homepage.php">
             <button type="button">Home Page</button>
         </a>
     </div>  
 
+        <div class="service-content">
+            <div class="details-grid">
+                <!-- LEFT COLUMN: Service Details + Buttons -->
+                <div class="detail-card">
+                    <!-- Service Details Section -->
+                     <div class="card-section">
+                        <h3>Service Details</h3>
+                            <p><strong>Description:</strong> <?= htmlspecialchars($service['description']) ?></p>
+                            <p><strong>Genre:</strong> <?= htmlspecialchars($service['genre_name']) ?></p>
+                            <p><strong>Price per Hour:</strong> €<?= htmlspecialchars($service['price_per_hour']) ?></p>
+                            <p><strong>Min Duration:</strong> <?= htmlspecialchars($service['min_duration_minutes']) ?> min</p>
+                            <p><strong>Max Duration:</strong> <?= htmlspecialchars($service['max_duration_minutes']) ?> min</p>
+            
+                            <?php if (!empty($service['media_path'])): ?>
+                                <img src="../<?= htmlspecialchars($service['media_path']) ?>" alt="Service Media" style="max-width: 200px; max-height: 200px;">
+                            <?php endif; ?>
+                    </div>
+                    <!-- Musicians Section -->
+                     <div class="card-section">
+                        <h3>Musicians</h3>
+                    <?php
+                        $names = explode(', ', $service['musician_names']);
+                        $ids = explode(',', $service['musician_ids']);
+                        $musicians = [];
+                        for ($i = 0; $i < count($names); $i++) {
+                            if (isset($ids[$i]) && trim($names[$i]) !== '—') {
+                                $musicians[] = '<a href="profile.php?id=' . htmlspecialchars($ids[$i]) . '">' . htmlspecialchars($names[$i]) . '</a>';
+                            }
+                        }
+                    ?>
+                    <p><strong>Musicians:</strong> <?= $musicians ? implode(', ', $musicians) : '—' ?></p>
+                    </div>
+                    <div class="card-section">
+                        <h3>Manage Service</h3>
+                        <?php if ($isAuthor): ?>
+                            <div style="display: flex; gap: 10px; flex-direction: row; margin-bottom: 16px;">
+                                <button type="button" id="listServiceBtn" data-service-id="<?= htmlspecialchars($serviceId) ?>">Edit Service</button>
+                                <form method="POST" action="" style="margin: 0;">
+                                    <button type="submit" name="delete_service" style="color: red;">Delete Service</button>
+                                </form>
+                                <form method="POST" style="margin: 0;">
+                                    <?php if ($service['available']): ?>
+                                        <button type="submit" name="set_available" value="0" style="color: red;">Unlist Service</button>
+                                    <?php else: ?>
+                                        <button type="submit" name="set_available" value="1" style="color: green;">Relist Service</button>
+                                    <?php endif; ?>
+                                </form>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: Bookings + Action Buttons -->
+                <div class="action-panel">
+                    <!-- Bookings Section -->
+                    <?php if ($isAuthor): ?>
+                        <h2>Bookings</h2>
+                        <?php if (empty($buyers)): ?>
+                            <p class="empty-message">No bookings yet.</p>
+                        <?php else: ?>
+                            <ul class="booking-list">
+                                <?php foreach ($buyers as $buyer): ?>
+                                    <li>
+                                        <strong>
+                                            <a href="profile.php?id=<?= htmlspecialchars($buyer['client_id']) ?>">
+                                                <?= htmlspecialchars($buyer['name']) ?> (<?= htmlspecialchars($buyer['username']) ?>)
+                                            </a>
+                                        </strong>
+                                        — Status: <span><?= htmlspecialchars($buyer['status']) ?></span>
+                                        <br>
+                                        <small>Purchased on: <?= htmlspecialchars($buyer['purchase_date']) ?></small>
+                                        <?php if ($buyer['status'] === 'pending'): ?>
+                                            <form method="POST" style="display:inline;">
+                                                <input type="hidden" name="purchase_id" value="<?= $buyer['id'] ?>">
+                                                <button type="submit" name="mark_completed">Mark as completed</button>
+                                            </form>
+                                        <?php elseif ($buyer['status'] === 'completed'): ?>
+                                            <span style="color:green;">completed</span>
+                                        <?php endif; ?>
+                                        <br>
+                                        <small>Event Date: <?= htmlspecialchars($buyer['event_date']) ?></small>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ul>
+                        <?php endif; ?>
+                        <?php endif; ?>
+    </div>
+            </div>
+        </div>
+
+
+
     <!-- Chat Buttons -->
     <div style="margin: 10px 0;">
         <?php if ($isAuthor): ?>
-            <a href="service_chat_inbox.php?service_id=<?= htmlspecialchars($service['id']) ?>">
+            <a href="inbox.php?service_id=<?= htmlspecialchars($service['id']) ?>">
                 <button type="button">View Service Chats</button>
             </a>
         <?php endif; ?>
@@ -188,59 +269,12 @@ if (
         <?php endif; ?>
     </div>
 
-    <!-- Edit/Delete/Unlist/Relist Buttons -->
-    <?php if ($isAuthor): ?>
-        <div style="display: flex; gap: 10px; flex-direction: row; margin-bottom: 16px;">
-            <button type="button" id="listServiceBtn" data-service-id="<?= htmlspecialchars($serviceId) ?>">Edit Service</button>
-            <form method="POST" action="" style="margin: 0;">
-                <button type="submit" name="delete_service" style="color: red;">Delete Service</button>
-            </form>
-            <form method="POST" style="margin: 0;">
-                <?php if ($service['available']): ?>
-                    <button type="submit" name="set_available" value="0" style="color: red;">Unlist Service</button>
-                <?php else: ?>
-                    <button type="submit" name="set_available" value="1" style="color: green;">Relist Service</button>
-                <?php endif; ?>
-            </form>
-        </div>
-    <?php endif; ?>
 
-    <!-- Bookings List for Author -->
-    <?php if ($isAuthor): ?>
-        <h2>Bookings</h2>
-        <?php if (empty($buyers)): ?>
-            <p>No bookings yet.</p>
-        <?php else: ?>
-            <ul>
-            <?php foreach ($buyers as $buyer): ?>
-                <li>
-                    <strong>
-                        <a href="profile.php?id=<?= htmlspecialchars($buyer['client_id']) ?>">
-                            <?= htmlspecialchars($buyer['name']) ?> (<?= htmlspecialchars($buyer['username']) ?>)
-                        </a>
-                    </strong>
-                    — Status: <span><?= htmlspecialchars($buyer['status']) ?></span>
-                    <br>
-                    <small>Purchased on: <?= htmlspecialchars($buyer['purchase_date']) ?></small>
-                    <?php if ($buyer['status'] === 'pending'): ?>
-                        <form method="POST" style="display:inline;">
-                            <input type="hidden" name="purchase_id" value="<?= $buyer['id'] ?>">
-                            <button type="submit" name="mark_completed">Mark as completed</button>
-                        </form>
-                    <?php elseif ($buyer['status'] === 'completed'): ?>
-                        <span style="color:green;">completed</span>
-                    <?php endif; ?>
-                    <small>Event Date: <?= htmlspecialchars($buyer['event_date']) ?></small>
-                </li>
-            <?php endforeach; ?>
-            </ul>
-        <?php endif; ?>
-    <?php endif; ?>
-
+<div class="reviews-section">
+    <h2 class="section-title">Reviews</h2>
     <!-- Reviews -->
-    <h2>Reviews</h2>
     <?php if ($reviews): ?>
-        <ul>
+        <ul class="reviews-list">
             <?php foreach ($reviews as $review): ?>
                 <li>
                     <strong>
@@ -285,6 +319,11 @@ if (
             <button type="submit" name="submit_review"><?= $userReview ? 'Update Review' : 'Submit Review' ?></button>
         </form>
     <?php endif; } ?>
+
+        </div>
+
+
+
 
     <!-- List Service Modal (for editing) -->
     <div id="listServiceModal" class="modal">

@@ -65,7 +65,6 @@ $viewData = [
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="../assets/css/homepage.css">
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../assets/css/payment_modal.css">
     <script src="../assets/js/payment_modal.js" defer></script>
     <title><?= $pageTitle ?> - Noyzyy</title>
 </head>
@@ -96,6 +95,15 @@ $viewData = [
         <div class="services-container">
             <?php if (!empty($viewData['services'])): ?>
                 <?php foreach ($viewData['services'] as $service): ?>
+                    <?php 
+                    // Skip services where current user is an author
+                    if (isset($_SESSION['user']) && isset($service['musician_ids'])) {
+                        $musicianIds = explode(',', $service['musician_ids']);
+                        if (in_array($_SESSION['user']['id'], $musicianIds)) {
+                            continue; // Skip to next service
+                        }
+                    }
+                    ?>
                     <?php require __DIR__ . '/../templates/ultimate_service_card.php'; ?>
                 <?php endforeach; ?>
             <?php else: ?>

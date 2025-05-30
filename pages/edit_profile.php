@@ -198,9 +198,12 @@ if ($musicianProfile) {
                                placeholder="e.g., Guitar, Piano, Drums">
                     </div>
                 </div>
-                <button type="submit">Save Changes</button>
-                            </main>
+                <div class="button-group">
+                    <button type="submit" class="save-btn">Save Changes</button>
+                    <a href="profile.php" class="cancel-btn">Cancel</a>
+                </div>
         <?php endif; ?>
 </form>
+</main>
 </body>
 </html>

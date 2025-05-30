@@ -23,16 +23,6 @@
             <p><span class="detail-label">Email:</span> <?= htmlspecialchars($user['email']) ?></p>
             <p><span class="detail-label">Member since:</span> <?= date('F Y', strtotime($user['created_at'])) ?></p>
             <p><span class="detail-label">Role:</span> <span class="role-badge"><?= htmlspecialchars($user['role']) ?></span></p>
-
-            <?php if ($user['role'] === 'musician'): ?>
-                <p><span class="detail-label">Rating:</span>
-                    <?php if ($user['rating'] > 0): ?>
-                        <span class="rating"><?= number_format($user['rating'], 1) ?>/5.0</span>
-                    <?php else: ?>
-                        <span class="rating">No ratings yet</span>
-                    <?php endif; ?>
-                </p>
-            <?php endif; ?>
         </div>
 
         <?php if ($musicianProfile): ?>
@@ -65,9 +55,8 @@
 
             <?php if ($userId == $_SESSION['user']['id']): ?>
                 <a href="edit_profile.php" class="btn btn-edit">Edit Profile</a>
+                <a href="logout.php" class="btn btn-logout">Logout</a>
             <?php endif; ?>
-
-            <a href="logout.php" class="btn btn-logout">Logout</a>
         </div>
     </div>
 </div>

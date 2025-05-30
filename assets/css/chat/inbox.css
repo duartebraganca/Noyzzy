@@ -1,3 +1,39 @@
+/* Import common styles */
+@import url('common.css');
+
+/* Inbox-specific styles */
+/* Inbox header */
+.inbox-header {
+    padding: 15px 20px;
+    background: #f8f9fc;
+    border-bottom: 1px solid #eaeef5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.inbox-title {
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: #444;
+}
+
+.conversation-count {
+    background: #eef2ff;
+    color: #5b7cfa;
+    padding: 3px 8px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    margin-left: 10px;
+}
+
+/* Conversations list */
+.conversations-list {
+    overflow-y: auto;
+    max-height: 70vh;
+}
+
+/* Keep any other inbox-specific styles */
 * {
     margin: 0;
     padding: 0;
@@ -21,51 +57,6 @@ body {
     overflow: hidden;
 }
 
-/* Header styles */
-.header {
-    background: linear-gradient(90deg, #c34542 0%, #dfe09d 100%);
-    color: white;
-    padding: 20px;
-    text-align: center;
-    position: relative;
-}
-
-.header h1 {
-    font-size: 1.8rem;
-    font-weight: 500;
-    margin-bottom: 5px;
-}
-
-.service-id {
-    background: rgba(255, 255, 255, 0.2);
-    padding: 5px 12px;
-    border-radius: 20px;
-    display: inline-block;
-    font-size: 0.9rem;
-}
-
-.back-btn {
-    position: absolute;
-    left: 20px;
-    top: 50%;
-    transform: translateY(-50%);
-    background: rgba(255, 255, 255, 0.2);
-    border: none;
-    color: white;
-    padding: 8px 15px;
-    border-radius: 20px;
-    cursor: pointer;
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    transition: all 0.3s ease;
-}
-
-.back-btn:hover {
-    background: rgba(255, 255, 255, 0.3);
-    transform: translateY(-50%) translateX(-2px);
-}
-
 /* Inbox header */
 .inbox-header {
     padding: 15px 20px;
@@ -83,21 +74,18 @@ body {
 }
 
 .conversation-count {
-    background: #c34542;
-    color: white;
-    border-radius: 50%;
-    width: 24px;
-    height: 24px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.8rem;
-    margin-left: 8px;
+    background: #eef2ff;
+    color: #5b7cfa;
+    padding: 3px 8px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    margin-left: 10px;
 }
 
 /* Conversations list */
 .conversations-list {
-    padding: 0;
+    overflow-y: auto;
+    max-height: 70vh;
 }
 
 .conversation {
@@ -223,20 +211,20 @@ body {
         font-size: 1.4rem;
         padding-right: 60px;
     }
-    
+
     .conversation {
         padding: 15px;
     }
-    
+
     .conversation-header {
         flex-direction: column;
     }
-    
+
     .timestamp {
         margin-left: 0;
         margin-top: 5px;
     }
-    
+
     .interaction-stats {
         flex-direction: column;
         gap: 5px;

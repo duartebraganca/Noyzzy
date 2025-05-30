@@ -50,6 +50,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // Get data for display
 $messages = $controller->getMessages($senderId, $recipientId, $serviceId);
 $offers = $controller->getOffers($serviceId, $senderId, $recipientId);
+
+// Determine if current user is an author of the service
+$isAuthor = false;
+if ($serviceId) {
+    // Use the controller to check if the user is a service author
+    $isAuthor = $controller->checkServiceAuthor($serviceId, $senderId);
+}
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -57,7 +65,9 @@ $offers = $controller->getOffers($serviceId, $senderId, $recipientId);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chat with <?= htmlspecialchars($recipientUsername) ?></title>
-    <link rel="stylesheet" href="../assets/css/chat.css">
+    <link rel="stylesheet" href="../assets/css/chat/chat.css">
+    <link rel="stylesheet" href="../assets/css/chat/chat_header.css">
+    <link rel="stylesheet" href="../assets/css/chat/chat_common.css">
 </head>
 <body>
     <div class="chat-container">
