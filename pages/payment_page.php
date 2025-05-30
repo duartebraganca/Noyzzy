@@ -152,8 +152,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_payment'])) {
 
             <!-- Billing Details Section -->
             <div class="form-col">
-                <h2>Payment Information</h2>
                 <form id="paymentForm" method="POST" action="">
+                    <h2>Payment Information</h2>
                     <input type="hidden" name="service_id" value="<?= htmlspecialchars($serviceId) ?>">
                     <input type="hidden" name="duration" value="<?= htmlspecialchars($duration) ?>">
                     <input type="hidden" name="total_price" value="<?= htmlspecialchars($totalPrice) ?>">
@@ -175,11 +175,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_payment'])) {
                         </div>
                     </div>
 
-                    <div class="form-actions">
-                        <button type="submit" name="confirm_payment">Complete Payment</button>
-                        <a href="homepage.php">
-                            <button type="button">Cancel</button>
+                    <div class="form-actions" style="display: flex; gap: 10px; align-items: stretch;">
+                        <button type="submit" name="confirm_payment" style="flex: 1; min-width: 120px; height: 48px;">Proceed</button>
+                        <a href="homepage.php" style="flex: 1; text-decoration: none;">
+                            <button type="button" style="width: 100%; height: 48px;">Cancel</button>
                         </a>
+                    </div>
+                        </a>
+                    </div>
                     </div>
                 </form>
             </div>

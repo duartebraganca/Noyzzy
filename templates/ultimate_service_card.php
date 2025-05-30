@@ -52,12 +52,12 @@ if (isset($_SESSION['user'])) {
     </div>
     
     <!-- Hidden paragraphs for payment_modal.js -->
-    <div style="display:none;">
-        <p><strong>Musicians:</strong> <?= $musicians ? implode(', ', $musicians) : '—' ?></p>
-        <p><?= htmlspecialchars($service['description']) ?></p>
-        <p>Genre: <?= htmlspecialchars($service['genre'] ?? $service['genre_name'] ?? '—') ?></p>
-        <p>Price per Hour: €<?= htmlspecialchars($service['price_per_hour']) ?></p>
-    </div>
+   <!-- These hidden paragraphs will match the structure expected by payment_modal.js -->
+    <p style="display:none;"><strong>Musicians:</strong> <?= $musicians ? implode(', ', $musicians) : '—' ?></p>
+    <p style="display:none;"><?= htmlspecialchars($service['description']) ?></p>
+    <p style="display:none;">Genre: <?= htmlspecialchars($service['genre'] ?? $service['genre_name'] ?? '—') ?></p>
+    <p style="display:none;">Price per Hour: €<?= htmlspecialchars($service['price_per_hour']) ?></p>
+    <p style="display:none;">
     
     <!-- Card Content - Single Column Layout -->
     <div class="service-card-content <?= $isProfilePage ? 'profile-content' : '' ?>">
