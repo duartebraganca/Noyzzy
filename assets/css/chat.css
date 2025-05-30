@@ -231,7 +231,7 @@
  
  .message-form textarea:focus {
      outline: none;
-     border-color: #6a11cb;
+     border-color: #c34542;
      box-shadow: 0 0 0 3px rgba(106, 17, 203, 0.1);
  }
  
@@ -320,13 +320,13 @@
  }
  
  .offer-form-buttons button[type="submit"] {
-     background: #6a11cb;
+     background: #c34542;
      color: white;
      border: none;
  }
  
  .offer-form-buttons button[type="submit"]:hover {
-     background: #2575fc;
+     background: #cb7876;
  }
  
  .offer-form-buttons button[type="button"] {
