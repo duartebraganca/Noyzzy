@@ -95,6 +95,15 @@ $viewData = [
         <div class="services-container">
             <?php if (!empty($viewData['services'])): ?>
                 <?php foreach ($viewData['services'] as $service): ?>
+                    <?php 
+                    // Skip services where current user is an author
+                    if (isset($_SESSION['user']) && isset($service['musician_ids'])) {
+                        $musicianIds = explode(',', $service['musician_ids']);
+                        if (in_array($_SESSION['user']['id'], $musicianIds)) {
+                            continue; // Skip to next service
+                        }
+                    }
+                    ?>
                     <?php require __DIR__ . '/../templates/ultimate_service_card.php'; ?>
                 <?php endforeach; ?>
             <?php else: ?>
