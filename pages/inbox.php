@@ -96,8 +96,9 @@ $conversations = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <button class="back-btn" onclick="location.href='homepage.php'">Back</button>
             <h1>Service Conversations</h1>
             <div class="service-id">Service #<?= htmlspecialchars($serviceId) ?></div>
-            <link rel="stylesheet" href="../assets/css/inbox.css">
-            <link rel="stylesheet" href="../assets/css/chat_header.css">
+            <link rel="stylesheet" href="../assets/css/chat/inbox.css">
+            <link rel="stylesheet" href="../assets/css/chat/chat_header.css">
+            <link rel="stylesheet" href="../assets/css/chat/chat_common.css">
         </div>
         
         <div class="inbox-header">
