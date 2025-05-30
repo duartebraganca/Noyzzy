@@ -91,7 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         // Non-admin actions
         if (isset($_POST['become_musician']) && $_SESSION['user']['role'] === 'client') {
-            if ($controller->convertToMusician($currentUserId)) {
+            if ($controller->convertToMusician($loggedInUserId)) {
                 $_SESSION['user']['role'] = 'musician';
                 header("Location: edit_profile.php?success=became_musician");
                 exit();
@@ -157,6 +157,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <button type="submit" name="action" value="remove_genre">Remove Genre</button>
                     </form>
                 </div>
+            <?php endif; ?>
+
+            <!-- Become Musician Button -->
+            <?php if ($loggedInUserId == $user['id'] && $_SESSION['user']['role'] === 'client'): ?>
+                <form method="post" action="">
+                    <button type="submit" name="become_musician">Become Musician</button>
+                </form>
             <?php endif; ?>
         </div>
         

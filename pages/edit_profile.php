@@ -201,6 +201,6 @@ if ($musicianProfile) {
                 <button type="submit">Save Changes</button>
                             </main>
         <?php endif; ?>
-    </form>
+</form>
 </body>
 </html>
