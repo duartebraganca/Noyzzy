@@ -135,7 +135,7 @@ $isProfilePage = basename($_SERVER['PHP_SELF']) === 'profile.php';
     <!-- Card Footer with Actions -->
     <div class="service-card-footer">
         <?php if ($isAuthor): ?>
-            <a href="service_chat_inbox.php?service_id=<?= htmlspecialchars($service['id']) ?>" class="action-button primary-button">
+            <a href="inbox.php?service_id=<?= htmlspecialchars($service['id']) ?>" class="action-button primary-button">
                 View Service Chats
             </a>
         <?php elseif (!$isProfilePage): // Only show simulate payment if NOT on profile page ?>

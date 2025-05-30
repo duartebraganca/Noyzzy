@@ -120,80 +120,87 @@ if ($musicianProfile) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../assets/css/edit_profile.css">
     <title>Edit Profile</title>
 </head>
 <body>
-    <h1>Edit Profile</h1>
-    <form method="POST" action="edit_profile.php" enctype="multipart/form-data">
-        <div class="form-section">
-            <h2>Basic Information</h2>
-            <div class="form-group">
-                <label for="name">Name:</label>
-                <input type="text" id="name" name="name" value="<?= htmlspecialchars($user['name']) ?>" required>
+    <?php require_once __DIR__ . '/../templates/layout/header.php'; ?>
+    <main>
+        <form class="service-form" method="POST" action="edit_profile.php" enctype="multipart/form-data">
+            <div class="form-header">
+                <h1>Edit Your Profile</h1>
+                <p>Update your personal information and details</p>
             </div>
+                <div class="form-section">
+                    <h2>Basic Information</h2>
 
-            <div class="form-group">
-                <label for="username">Username:</label>
-                <input type="text" id="username" name="username" value="<?= htmlspecialchars($user['username']) ?>" required>
-            </div>
+                    <div class="form-group">
+                        <label for="name">Name:</label>
+                        <input type="text" id="name" name="name" value="<?= htmlspecialchars($user['name']) ?>" required>
+                    </div>
 
-            <div class="form-group">
-                <label for="email">Email:</label>
-                <input type="email" id="email" name="email" value="<?= htmlspecialchars($user['email']) ?>" required>
-            </div>
+                    <div class="form-group">
+                        <label for="username">Username:</label>
+                        <input type="text" id="username" name="username" value="<?= htmlspecialchars($user['username']) ?>" required>
+                    </div>
 
-            <div class="form-group">
-                <label for="password">New Password (leave blank to keep current password):</label>
-                <input type="password" id="password" name="password">
-            </div>
+                    <div class="form-group">
+                        <label for="email">Email:</label>
+                        <input type="email" id="email" name="email" value="<?= htmlspecialchars($user['email']) ?>" required>
+                    </div>
 
-            <div class="form-group">
-                <label for="profile_picture">Profile Picture:</label>
-                <input type="file" id="profile_picture" name="profile_picture" accept="image/jpeg, image/png, image/gif">
-                <?php if (!empty($user['profile_picture'])): ?>
-                    <p>Current Profile Picture:</p>
-                    <img src="../uploads/profile_pictures/<?= htmlspecialchars($user['profile_picture']) ?>" alt="Profile Picture" width="100">
-                <?php endif; ?>
-            </div>
-        </div>
+                    <div class="form-group">
+                        <label for="password">New Password (leave blank to keep current password):</label>
+                        <input type="password" id="password" name="password">
+                    </div>
 
-        <?php if ($user['role'] === 'musician'): ?>
-            <div class="form-section">
-                <h2>Musician Profile</h2>
-                <div class="form-group">
-                    <label for="bio">Bio:</label>
-                    <textarea id="bio" name="bio"><?= htmlspecialchars($musicianProfile['bio'] ?? '') ?></textarea>
+                    <div class="form-group">
+                        <label for="profile_picture">Profile Picture:</label>
+                        <input type="file" id="profile_picture" name="profile_picture" accept="image/jpeg, image/png, image/gif">
+                        <?php if (!empty($user['profile_picture'])): ?>
+                            <p>Current Profile Picture:</p>
+                            <img src="../uploads/profile_pictures/<?= htmlspecialchars($user['profile_picture']) ?>" alt="Profile Picture" width="100">
+                        <?php endif; ?>
                 </div>
+            </div>
 
-                <div class="form-group">
-                    <label for="location">Location:</label>
-                    <input type="text" id="location" name="location" value="<?= htmlspecialchars($musicianProfile['location'] ?? '') ?>">
-                </div>
+            <?php if ($user['role'] === 'musician'): ?>
+                <div class="form-section">
+                    <h2>Musician Profile</h2>
+                    <div class="form-group">
+                        <label for="bio">Bio:</label>
+                        <textarea id="bio" name="bio"><?= htmlspecialchars($musicianProfile['bio'] ?? '') ?></textarea>
+                    </div>
 
-                <div class="form-group">
-                    <label>Genres:</label>
-                    <div class="checkbox-group">
-                        <?php foreach ($allGenres as $genre): ?>
-                            <div class="checkbox-item">
-                                <input type="checkbox" id="genre_<?= $genre['id'] ?>" name="genres[]" 
-                                       value="<?= htmlspecialchars($genre['name']) ?>"
-                                       <?= in_array($genre['name'], $currentGenres) ? 'checked' : '' ?>>
-                                <label for="genre_<?= $genre['id'] ?>"><?= htmlspecialchars($genre['name']) ?></label>
-                            </div>
-                        <?php endforeach; ?>
+                    <div class="form-group">
+                        <label for="location">Location:</label>
+                        <input type="text" id="location" name="location" value="<?= htmlspecialchars($musicianProfile['location'] ?? '') ?>">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Genres:</label>
+                        <div class="checkbox-group">
+                            <?php foreach ($allGenres as $genre): ?>
+                                <div class="checkbox-item">
+                                    <input type="checkbox" id="genre_<?= $genre['id'] ?>" name="genres[]" 
+                                           value="<?= htmlspecialchars($genre['name']) ?>"
+                                           <?= in_array($genre['name'], $currentGenres) ? 'checked' : '' ?>>
+                                    <label for="genre_<?= $genre['id'] ?>"><?= htmlspecialchars($genre['name']) ?></label>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="instruments">Instruments (comma-separated):</label>
+                        <input type="text" id="instruments" name="instruments" 
+                               value="<?= htmlspecialchars(is_array($currentInstruments) ? implode(', ', $currentInstruments) : '') ?>"
+                               placeholder="e.g., Guitar, Piano, Drums">
                     </div>
                 </div>
-
-                <div class="form-group">
-                    <label for="instruments">Instruments (comma-separated):</label>
-                    <input type="text" id="instruments" name="instruments" 
-                           value="<?= htmlspecialchars(is_array($currentInstruments) ? implode(', ', $currentInstruments) : '') ?>"
-                           placeholder="e.g., Guitar, Piano, Drums">
-                </div>
-            </div>
+                <button type="submit">Save Changes</button>
+                            </main>
         <?php endif; ?>
-
-        <button type="submit">Save Changes</button>
-    </form>
+</form>
 </body>
 </html>
