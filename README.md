@@ -1,9 +1,9 @@
 # Noyzzy - A Booking Website for Musicians
 
 Developed for the Web Languages and Technologies 2024/2025 class. By:
-Duarte Bragança up202306024@up.pt
-Leonor Matias up202303772@up.pt
-Vasco Alves up202304912@up.pt
+* Duarte Bragança up202306024@up.pt
+* Leonor Matias up202303772@up.pt
+* Vasco Alves up202304912@up.pt
 
 ## Features
 
