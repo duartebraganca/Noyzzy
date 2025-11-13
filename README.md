@@ -1,4 +1,4 @@
-# ltw10g05
+# Noyzzy - A Booking Website for Musicians
 
 ## Features
 
